@@ -206,9 +206,8 @@ h1{font-size:1.125rem;font-weight:700;color:var(--blue-dark);margin-bottom:0.25r
   .footer,.header,.caption{display:none!important;}
   body{background:#fff;}
   .app{padding:0;max-width:100%;}
-  .result-area{display:block!important;border:none;padding:0;}
+  .result-area{border:none;padding:0;}
   .result-cols{grid-template-columns:1fr 1fr;}
-  .panel{display:block!important;}
 }
 </style>
 </head>
@@ -217,7 +216,7 @@ h1{font-size:1.125rem;font-weight:700;color:var(--blue-dark);margin-bottom:0.25r
 
   <div class="header">
     <h1>終活×住まい 課題セレクター</h1>
-    <p class="site-name"><a href="https://shukatsu-jin.jp" target="_blank">終活人.jp</a></p>
+    <p class="site-name"><a href="https://www.shukatsubito.jp/" target="_blank" rel="noopener">終活人.jp</a></p>
   </div>
 
   <div class="font-size-bar">
@@ -292,11 +291,11 @@ h1{font-size:1.125rem;font-weight:700;color:var(--blue-dark);margin-bottom:0.25r
         <button class="btn btn-primary" onclick="window.print()">印刷する</button>
       </div>
     </div>
-    <p class="caption">※このランキング表は特定の調査結果によるものではなく、一般公開されている複数のランキング調査をもとに終活の視点で再構成したものです。</p>
+    <p class="caption">※課題の説明文にある割合（％）の出典：一般社団法人 日本ホームステージング協会「実家の片付けに関する実態調査」（2022年5月12日発表）。高齢の親がいる40〜69歳の子ども世代110名へのインターネット調査で、片付けの懸念・できない理由の割合は、実家が片付いていないと答えた56名の複数回答です。<br>※課題の順位と内容は、この調査を含む一般公開されている複数の調査をもとに、終活の視点で再構成したものです。</p>
   </div>
 
   <div class="footer">
-    <a href="https://shukatsu-jin.jp" target="_blank">終活人.jp</a>
+    <a href="https://www.shukatsubito.jp/" target="_blank" rel="noopener">終活人.jp</a>
     <div class="notice">
       <strong>ご注意：</strong>本ツールで表示されるプロンプト例はあくまで参考です。AIの回答は情報提供を目的としたものであり、法律・税務・不動産に関する専門的アドバイスの代替にはなりません。具体的なご相談は弁護士・税理士・不動産専門家にご依頼ください。また、AIへの入力時に個人情報を含めないようご注意ください。
     </div>
@@ -305,6 +304,28 @@ h1{font-size:1.125rem;font-weight:700;color:var(--blue-dark);margin-bottom:0.25r
 </div>
 
 <script>
+// コピー処理（埋め込み表示などでクリップボード機能が使えない場合は従来方式に切り替え）
+function copyTextSafe(text){
+  function fallback(){
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(fallback);
+  }
+  return fallback();
+}
+
 // ===== DATA =====
 const HOME_ISSUES = [
   {
@@ -373,7 +394,7 @@ const HOME_ISSUES = [
   {
     rank:8,
     title:"具体的に行動へ移せていないこと自体",
-    detail:"住まいの終活の必要性は感じているが、実際に行動に移している人は少なく（約5％）、自分もなかなか動けないことへの焦りや罪悪感がある。",
+    detail:"住まいの終活の必要性は感じているが、実際に行動に移している人は少なく、自分もなかなか動けないことへの焦りや罪悪感がある。",
     prompt:`私は住まいの終活が必要だとわかっているのに、なかなか行動できていません。
 1. 終活の行動に移せない典型的な心理的障壁と、その乗り越え方を教えてください。
 2. 「完璧にやろうとしない」ための、小さく始められる終活の最初の一歩を教えてください。
@@ -536,11 +557,11 @@ function switchTab(key, btn) {
 function copyPrompt(panelKey) {
   const text = document.getElementById(`${panelKey}-prompt-box`).textContent;
   if (!text.trim()) return;
-  navigator.clipboard.writeText(text).then(() => {
+  copyTextSafe(text).then(() => {
     const fb = document.getElementById(`${panelKey}-copy-feedback`);
     fb.classList.add('show');
     setTimeout(() => fb.classList.remove('show'), 2000);
-  });
+  }).catch(() => { alert('コピーできませんでした。文章を選択して手動でコピーしてください。'); });
 }
 
 // ===== FONT SIZE =====

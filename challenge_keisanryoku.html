@@ -19,7 +19,6 @@
             font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
             font-size: 1em;
             line-height: 1.8;
-            overflow-x: hidden;
             word-break: break-word;
             background-color: #F5F0E8; /* スペック§9 ページ背景（ツール系） */
             color: #1a1a18;            /* スペック§9 テキスト（本文） */
@@ -644,6 +643,21 @@ function setFsz(pct, btn){
     let questions = [];
     const TOTAL = 10;
 
+    // 保存データの読み書き（保存機能が使えない環境や壊れたデータでも止まらないようにする）
+    function loadDb() {
+        try {
+            const d = JSON.parse(localStorage.getItem('keisanryoku_db'));
+            return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+        } catch (e) { return {}; }
+    }
+    function saveDb(db) {
+        try { localStorage.setItem('keisanryoku_db', JSON.stringify(db)); } catch (e) {}
+    }
+    // 画面に埋め込む前に記号を無害化する
+    function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
     window.onload = () => { updateHistoryDisplay(); };
 
     function rand(min, max) {
@@ -759,8 +773,8 @@ function setFsz(pct, btn){
     function saveAndCompareResult(mode, difficulty, newScore, timeTaken) {
         const today = new Date().toLocaleDateString('ja-JP');
         const key = `${mode}|${difficulty}`;
-        let db = JSON.parse(localStorage.getItem('keisanryoku_db')) || {};
-        if (!db[key]) db[key] = {};
+        const db = loadDb();
+        if (!db[key] || typeof db[key] !== 'object') db[key] = {};
         const history = db[key];
         const dates = Object.keys(history).filter(d => d !== today).sort((a,b) => new Date(b) - new Date(a));
         const lastDate = dates.length > 0 ? dates[0] : null;
@@ -776,6 +790,8 @@ function setFsz(pct, btn){
             } else {
                 message = '💪 惜しい！<br>今日は少し難しかったかも。明日また挑戦してみよう！';
             }
+        } else if (history[today]) {
+            message = '👏 くり返しの挑戦、おみごと！<br>続けることが計算力の源です。';
         } else {
             message = '🌟 このコースの初記録！<br>明日は今日の自分を超えましょう！';
         }
@@ -785,22 +801,23 @@ function setFsz(pct, btn){
             if (newScore > history[today].bestScore ||
                (newScore === history[today].bestScore && timeTaken < history[today].bestTime)) {
                 history[today] = { bestScore: newScore, bestTime: timeTaken };
-                if (lastDate) message = '🔥 今日の自己ベスト更新！<br>この集中力、すごい！';
+                message = '🔥 今日の自己ベスト更新！<br>この集中力、すごい！';
             }
         }
         db[key] = history;
-        localStorage.setItem('keisanryoku_db', JSON.stringify(db));
+        saveDb(db);
         return message;
     }
 
     function updateHistoryDisplay() {
         const modeNames = { add:'足し算', add_sub:'足・引', add_sub_mul:'足・引・掛', all:'四則演算' };
         const diffNames  = { easy:'初級', normal:'中級', hard:'上級' };
-        let db = JSON.parse(localStorage.getItem('keisanryoku_db')) || {};
+        const db = loadDb();
         let records = [];
         for (const key in db) {
             const [m, d] = key.split('|');
             for (const date in db[key]) {
+                if (!db[key][date] || typeof db[key][date] !== 'object') continue;
                 records.push({
                     date, ts: new Date(date).getTime(),
                     mode: modeNames[m] || m, diff: diffNames[d] || d,
@@ -819,12 +836,12 @@ function setFsz(pct, btn){
             html += `
             <div class="history-item">
                 <div>
-                    <div class="history-meta">${r.date}</div>
-                    <div><span class="history-tag">${r.mode} / ${r.diff}</span></div>
+                    <div class="history-meta">${esc(r.date)}</div>
+                    <div><span class="history-tag">${esc(r.mode)} / ${esc(r.diff)}</span></div>
                 </div>
                 <div style="text-align:right;">
-                    <div class="history-score">${r.score}<span style="font-family:'Noto Sans JP',sans-serif;font-size:0.75rem;font-weight:700;color:#888"> 問</span></div>
-                    <div class="history-time">${r.time} 秒</div>
+                    <div class="history-score">${esc(r.score)}<span style="font-family:'Noto Sans JP',sans-serif;font-size:0.75rem;font-weight:700;color:#888"> 問</span></div>
+                    <div class="history-time">${esc(r.time)} 秒</div>
                 </div>
             </div>`;
         });

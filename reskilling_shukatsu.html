@@ -57,7 +57,6 @@ body {
   font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
   font-size: 1em;
   line-height: 1.85;
-  overflow-x: hidden;
   word-break: break-word;
 }
 
@@ -129,7 +128,7 @@ body {
   background: var(--white);
   border-bottom: 1px solid var(--line);
   position: sticky;
-  top: 0;
+  top: var(--fsz-h, 40px); /* 文字拡大バーの下に固定 */
   z-index: 100;
   box-shadow: 0 2px 8px rgba(31,41,55,.06);
 }
@@ -180,7 +179,7 @@ body {
   border-radius: 8px; padding: 3px 10px; font-size: 0.75rem; font-weight: 700;
 }
 
-section.cs { margin-bottom: 40px; scroll-margin-top: 56px; }
+section.cs { margin-bottom: 40px; scroll-margin-top: calc(var(--fsz-h, 40px) + 60px); }
 
 /* ===== カード ===== */
 .card {
@@ -365,7 +364,15 @@ function setFsz(pct, btn){
   document.documentElement.style.fontSize = (16 * pct / 100) + 'px';
   document.querySelectorAll('.fsz-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  updateBarHeight();
 }
+// 文字拡大バーの高さに合わせて、下のタブの固定位置を調整
+function updateBarHeight(){
+  document.documentElement.style.setProperty('--fsz-h', document.getElementById('font-size-bar').offsetHeight + 'px');
+}
+updateBarHeight();
+window.addEventListener('resize', updateBarHeight);
+window.addEventListener('load', updateBarHeight);
 </script>
 
 <!-- HERO -->
@@ -691,7 +698,7 @@ function setFsz(pct, btn){
         <li>地域包括支援センターへ相談 → 要介護認定 → ケアマネ決定（サービス導入で抱え込みを回避）</li>
         <li>職場の介護休業・時短・在宅の可否を確認（離職回避を最優先）</li>
         <li>やむを得ず離職する場合も、<strong>6〜12か月以内の復職</strong>を前提に計画</li>
-        <li><strong>週20時間以上・一定賃金</strong>を満たす雇用で厚生年金に再加入</li>
+        <li><strong>週20時間以上</strong>などの要件を満たす雇用で厚生年金に再加入（月8.8万円以上の賃金要件は2026年10月に撤廃。勤務先の規模などの要件があります）</li>
       </ul>
 
       <p style="font-weight:700;font-size: 0.875rem;margin:14px 0 8px;">すぐ使えるAIプロンプト：</p>
@@ -793,7 +800,7 @@ function setFsz(pct, btn){
         <div style="margin-top:6px;font-size: 0.813rem;color:var(--muted);line-height:1.75;">
           <b>こんな時に：</b>要介護認定が下りた・在宅サービスを組み合わせたい・施設入所を検討したい<br>
           <b>できること：</b>個別のケアプラン作成・訪問介護/通所/福祉用具など各サービスの手配と調整<br>
-          <b>費用：</b>ケアプラン作成は介護保険で全額給付（自己負担なし）。地域包括支援センター経由で紹介可
+          <b>費用：</b>在宅で暮らす方のケアプラン作成は自己負担なし（一部の有料老人ホーム入居者には、2026年成立の法改正により今後、原則1割の負担が導入される予定）。地域包括支援センター経由で紹介可
         </div>
       </div>
 
@@ -809,7 +816,7 @@ function setFsz(pct, btn){
       <div class="contact-item">
         <strong>⚖️ 社会保険労務士（社労士）</strong>
         <div style="margin-top:6px;font-size: 0.813rem;color:var(--muted);line-height:1.75;">
-          <b>こんな時に：</b>介護休業・休暇の取り方が分からない・雇用保険の受給要件を確認したい・職場との交渉が必要<br>
+          <b>こんな時に：</b>介護休業・休暇の取り方が分からない・雇用保険の受給要件を確認したい・職場とどう話し合えばよいか知りたい<br>
           <b>できること：</b>労働法・社会保険制度の解説・介護と仕事の両立策の提案・給付申請書類のサポート<br>
           <b>費用：</b>初回相談30分無料の事務所多数。各都道府県の社労士会HPから検索可
         </div>
@@ -828,7 +835,7 @@ function setFsz(pct, btn){
         <strong>🤝 居住支援法人・住宅セーフティネット</strong>
         <div style="margin-top:6px;font-size: 0.813rem;color:var(--muted);line-height:1.75;">
           <b>こんな時に：</b>民間賃貸で高齢を理由に断られた・低所得で家賃補助を受けたい・介護サービス利用可能な賃貸を探したい<br>
-          <b>できること：</b>入居相談・家主との調整・住宅確保給付金の案内・見守り・生活支援との連携<br>
+          <b>できること：</b>入居相談・家主との調整・住居確保給付金の案内・見守り・生活支援との連携<br>
           <b>相談先：</b>都道府県の居住支援協議会・住宅政策課 ／ 市区町村の福祉課・包括支援センター・社会福祉協議会
         </div>
       </div>
@@ -851,7 +858,7 @@ function setFsz(pct, btn){
       </div>
     </div>
 
-    <p class="muted-note">※情報は一般的な目安です。制度・手続きは自治体や事業所で必ずご確認ください。（2025年現在）</p>
+    <p class="muted-note">※情報は一般的な目安です。制度・手続きは自治体や事業所で必ずご確認ください。（2025年作成・2026年12月に一部更新）</p>
   </section>
   <div class="back-to-top"><a class="back-to-top-btn" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">▲ ページ上部へ戻る</a></div>
 
@@ -860,6 +867,28 @@ function setFsz(pct, btn){
 <script>
 (function(){
 'use strict';
+
+// コピー処理（埋め込み表示などでクリップボード機能が使えない場合は従来方式に切り替え）
+function copyTextSafe(text){
+  function fallback(){
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(fallback);
+  }
+  return fallback();
+}
 
 window.scrollSec = function(id, btn){
   document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' });
@@ -874,7 +903,7 @@ document.querySelectorAll('.copy-btn').forEach(btn => {
     if(!code) return;
     const text = code.innerText;
     try {
-      await navigator.clipboard.writeText(text);
+      await copyTextSafe(text);
       const orig = btn.textContent;
       btn.textContent = 'コピー済み ✓';
       btn.classList.add('ok');

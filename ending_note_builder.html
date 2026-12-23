@@ -17,7 +17,7 @@
   .site-credit{text-align:center;font-size:0.75em;color:#aaa;margin-bottom:0.5rem;}
 
   .font-size-bar{display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:1rem;padding:0.5rem 0.75rem;background:#FDFAF5;border:0.5px solid #ddd;border-radius:8px;}
-  .font-size-bar span{font-size:7px;color:#888;}
+  .font-size-bar span{font-size:0.75em;color:#888;}
   .fs-btn{padding:0.25rem 0.875rem;border-radius:6px;border:0.5px solid #B5D4F4;background:#F5F0E8;color:#185FA5;font-size:0.8em;cursor:pointer;transition:background 0.15s;}
   .fs-btn:hover{background:#E6F1FB;}
   .fs-btn.active{background:#185FA5;color:#fff;border-color:#185FA5;}
@@ -81,7 +81,7 @@
   .footer a:hover{color:#0C447C;}
   .footer-credit{font-size:0.75em;color:#aaa;margin-top:6px;line-height:1.8;}
   @media print{
-    .preview-controls,.btn-row,.step-1,.print-note,h1,.site-name,.font-size-bar,.site-credit{display:none!important;}
+    .preview-controls,.btn-row,.step-1,.print-note,h1,.site-name,.font-size-bar,.site-credit,.footer{display:none!important;}
     body{background:#FDFAF5;}
     .app{padding:0;}
     .preview-area{border:none;border-radius:0;}
@@ -294,6 +294,7 @@ function setFS(px, btn){
   document.documentElement.style.fontSize = px + 'px';
   document.querySelectorAll('.fs-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  notifyHeight();
 }
 function toggleSec(header){
   const id=header.querySelector('.sec-check').id.replace('cnt-','items-');
@@ -306,7 +307,8 @@ function toggleSec(header){
 }
 function notifyHeight(){
   setTimeout(function(){
-    window.parent.postMessage({type:"resize",height:document.body.scrollHeight}, "*");
+    // 埋め込み時のみ、画面の高さ（数値だけ）を親ページへ通知
+    if(window.parent!==window) window.parent.postMessage({type:"resize",height:document.body.scrollHeight}, "*");
   }, 50);
 }
 function updateCount(){
@@ -315,6 +317,7 @@ function updateCount(){
 }
 document.querySelectorAll('.item').forEach(cb=>cb.addEventListener('change',updateCount));
 updateCount();
+notifyHeight();
 const SEC_LABELS={basic:'基本情報',family:'緊急連絡先・家族',finance:'金融口座・資産',medical:'医療・終末期の希望',funeral:'葬儀・お墓の希望',estate:'相続・遺言',pet:'ペットのこと',message:'家族へのメッセージ'};
 const SEC_COLORS={basic:'#534AB7',family:'#D85A30',finance:'#534AB7',medical:'#993C1D',funeral:'#5F5E5A',estate:'#D85A30',pet:'#0F6E56',message:'#185FA5'};
 const CHOICE_MAP={'延命措置の希望（望む・条件付き・望まない）':['望む','条件付き','望まない'],'人工呼吸器の使用（望む・望まない）':['望む','望まない'],'胃ろう・経管栄養（望む・望まない）':['望む','望まない'],'心肺蘇生（CPR）の希望（望む・望まない）':['望む','望まない'],'緩和ケア・ホスピスの希望（希望する・しない・わからない）':['希望する','希望しない','わからない'],'最期を迎えたい場所（自宅・病院・施設・その他）':['自宅','病院','施設','その他'],'臓器提供の意思（提供する・しない・一部のみ）':['提供する','一部のみ','提供しない'],'献体の意思（希望する・しない）':['希望する','希望しない']};
@@ -349,11 +352,13 @@ function generateNote(){
   document.getElementById('step1').classList.remove('active');
   document.getElementById('step2').classList.add('active');
   window.scrollTo(0,0);
+  notifyHeight();
 }
 function goBack(){
   document.getElementById('step2').classList.remove('active');
   document.getElementById('step1').classList.add('active');
   window.scrollTo(0,0);
+  notifyHeight();
 }
 </script>
 </body>

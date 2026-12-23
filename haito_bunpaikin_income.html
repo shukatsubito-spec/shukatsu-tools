@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>配当・分配金 インカム収入シミュレーション</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- グラフ用ライブラリ：版を固定し、内容が改ざんされた場合は読み込まない設定 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+            integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE"
+            crossorigin="anonymous"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
 
@@ -361,6 +364,7 @@
 
     <button type="button" class="btn-reset" onclick="resetForm()">リセット</button>
     <button class="btn-calc" onclick="calculate()">シミュレーション実行</button>
+    <p id="calc_error" role="alert" style="display:none; color:#C62828; font-weight:bold; font-size:0.875em; margin:-16px 0 24px;"></p>
 
     <!-- 結果カード -->
     <div class="result-cards">
@@ -401,11 +405,12 @@
     <div class="chart-section">
         <div class="section-title">資産残高の推移（追加積立を含む）</div>
         <canvas id="assetChart"></canvas>
+        <p id="chart_error" class="hint" style="display:none;">グラフを表示できませんでした。通信環境をご確認ください（上の計算結果はそのままご利用いただけます）。</p>
     </div>
 
     <div class="footer-note">
         ※本シミュレーションは概算であり、実際の運用成果を保証するものではありません。<br>
-        ※税率は2024年現在の上場株式等の配当所得に係る源泉徴収税率（約20.315%）を使用しています。<br>
+        ※税率は2026年12月現在の上場株式等の配当所得に係る源泉徴収税率（約20.315%）を使用しています。<br>
         ※為替変動・分配金の変動・元本変動リスクは考慮していません。<br>
         ※投資判断は必ずご自身の責任のもとで行ってください。
     </div>
@@ -426,35 +431,67 @@
         btn.classList.add('active');
     }
 
+    // 全角数字・カンマ・「円」を取り除いて半角の数値文字列にする
+    function cleanNum(v) {
+        return String(v).normalize('NFKC').replace(/[,、円\s]/g, '');
+    }
+
     function formatCurrency(input) {
-        let value = input.value.replace(/,/g, '');
+        let value = cleanNum(input.value);
         if (!isNaN(value) && value !== '') {
             input.value = Number(value).toLocaleString();
         }
     }
 
     function getNum(id) {
-        return parseFloat(document.getElementById(id).value.replace(/,/g, '')) || 0;
+        return Number(cleanNum(document.getElementById(id).value)) || 0;
     }
 
     function fmt(n) {
         return Math.round(n).toLocaleString() + ' 円';
     }
 
+    function showError(msg) {
+        const el = document.getElementById('calc_error');
+        el.textContent = msg;
+        el.style.display = msg ? 'block' : 'none';
+    }
+
+    function clearResults() {
+        document.getElementById('res_annual').textContent = '- 円';
+        document.getElementById('res_annual_sub').textContent = '';
+        document.getElementById('res_per_period').textContent = '- 円';
+        document.getElementById('res_period_sub').textContent = '';
+        document.getElementById('res_total').textContent = '- 円';
+        document.getElementById('res_asset_end').textContent = '（期末資産）';
+        document.getElementById('rate_table').innerHTML = '';
+        document.getElementById('freq_label').textContent = '月間受取見込額';
+        document.getElementById('total_label').textContent = '運用期間の合計受取額';
+        document.getElementById('chart_error').style.display = 'none';
+        if (assetChart) { assetChart.destroy(); assetChart = null; }
+    }
+
     function calculate() {
-        const aVal = document.getElementById('assets').value.replace(/,/g,'');
+        const aVal = cleanNum(document.getElementById('assets').value);
         const rVal = document.getElementById('rate').value;
         const yVal = document.getElementById('years').value;
+        const addVal = cleanNum(document.getElementById('monthly_add').value);
+        let error = '';
         if (aVal === '' || rVal === '' || yVal === '') {
-            document.getElementById('res_annual').textContent = '- 円';
-            document.getElementById('res_annual_sub').textContent = '';
-            document.getElementById('res_per_period').textContent = '- 円';
-            document.getElementById('res_period_sub').textContent = '';
-            document.getElementById('res_total').textContent = '- 円';
-            document.getElementById('res_asset_end').textContent = '（期末資産）';
-            document.getElementById('rate_table').innerHTML = '';
+            error = '保有資産額・想定利回り・運用継続年数を入力してください。';
+        } else if (!(Number(aVal) > 0) || !(Number(addVal) >= 0)) {
+            error = '金額は数字で入力してください（保有資産額は1円以上）。';
+        } else if (!(Number(rVal) >= 0.1 && Number(rVal) <= 20)) {
+            error = '想定利回りは0.1～20%の範囲で入力してください。';
+        } else if (!(Number.isInteger(Number(yVal)) && Number(yVal) >= 1 && Number(yVal) <= 40)) {
+            error = '運用継続年数は1～40年の整数で入力してください。';
+        }
+        if (error) {
+            clearResults();
+            showError(error);
             return;
         }
+        showError('');
         const assets     = getNum('assets');
         const rate       = parseFloat(document.getElementById('rate').value) / 100;
         const freq       = parseInt(document.getElementById('freq').value);
@@ -526,6 +563,9 @@
     }
 
     function drawChart(labels, data, initialAsset) {
+        const noChart = typeof Chart === 'undefined';
+        document.getElementById('chart_error').style.display = noChart ? 'block' : 'none';
+        if (noChart) return;
         const ctx = document.getElementById('assetChart').getContext('2d');
         if (assetChart) assetChart.destroy();
         assetChart = new Chart(ctx, {
@@ -572,13 +612,8 @@
         document.getElementById('years').value = '';
         document.getElementById('monthly_add').value = '';
         document.getElementById('afterTax').checked = true;
-        document.getElementById('res_annual').textContent = '- 円';
-        document.getElementById('res_annual_sub').textContent = '';
-        document.getElementById('res_per_period').textContent = '- 円';
-        document.getElementById('res_period_sub').textContent = '';
-        document.getElementById('res_total').textContent = '- 円';
-        document.getElementById('res_asset_end').textContent = '（期末資産）';
-        document.getElementById('rate_table').innerHTML = '';
+        clearResults();
+        showError('');
     }
 
     window.onload = resetForm;

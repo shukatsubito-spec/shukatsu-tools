@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>積立投資シミュレーション</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- グラフ用ライブラリ：版を固定し、内容が改ざんされた場合は読み込まない設定 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+            integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE"
+            crossorigin="anonymous"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
 
@@ -152,6 +155,12 @@
             background: #E6F1FB;
         }
 
+        @media (max-width: 560px) {
+            .container { padding: 20px 14px; }
+            .input-group { grid-template-columns: 1fr; }
+            .input-group button { grid-column: 1; }
+        }
+
         canvas {
             margin-top: 30px;
         }
@@ -225,7 +234,8 @@
             <input type="number" id="years" value="" min="1" max="40" step="1">
         </div>
         <button type="button" class="btn-reset" onclick="resetForm()">リセット</button>
-        <button onclick="calculate()">計算する</button>
+        <button type="button" onclick="calculate()">計算する</button>
+        <p id="calc_error" role="alert" style="display:none; grid-column:1 / -1; color:#C62828; font-weight:bold; font-size:0.875em;"></p>
     </div>
 
     <div class="results">
@@ -240,6 +250,9 @@
     </div>
 
     <canvas id="myChart"></canvas>
+    <p id="chart_error" class="hint" style="display:none; font-size:0.75em; color:#666;">グラフを表示できませんでした。通信環境をご確認ください（上の計算結果はそのままご利用いただけます）。</p>
+
+    <p style="font-size:0.75em; line-height:1.7; margin-top:20px; color:#666;">※本シミュレーションは、毎年同じ利回りで運用できたと仮定した概算であり、将来の運用成果を保証するものではありません。実際には元本割れの可能性があります。税金（NISA口座以外では利益に約20.315%）と手数料は考慮していません。投資判断はご自身の責任で行ってください。</p>
 
     <div class="footer-credit">
         <span>終活人.jp</span>
@@ -256,26 +269,48 @@
 
     let myChart = null;
 
+    // 全角数字・カンマ・「円」を取り除いて半角の数値文字列にする
+    function cleanNum(v) {
+        return String(v).normalize('NFKC').replace(/[,、円\s]/g, '');
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('calc_error');
+        el.textContent = msg;
+        el.style.display = msg ? 'block' : 'none';
+    }
+
     function formatCurrency(input) {
-        let value = input.value.replace(/,/g, '');
+        let value = cleanNum(input.value);
         if (!isNaN(value) && value !== "") {
             input.value = Number(value).toLocaleString();
         }
     }
 
     function getNumber(id) {
-        return parseFloat(document.getElementById(id).value.replace(/,/g, '')) || 0;
+        return Number(cleanNum(document.getElementById(id).value)) || 0;
     }
 
     function calculate() {
-        const aVal = document.getElementById('monthlyAmount').value.replace(/,/g,'');
+        const aVal = cleanNum(document.getElementById('monthlyAmount').value);
         const rVal = document.getElementById('annualRate').value;
         const yVal = document.getElementById('years').value;
+        let error = '';
         if (aVal === '' || rVal === '' || yVal === '') {
-            document.getElementById('totalPrincipal').innerText = '- 円';
-            document.getElementById('totalAmount').innerText = '- 円';
+            error = '積立額・利回り・積立期間をすべて入力してください。';
+        } else if (!(Number(aVal) >= 1000 && Number(aVal) <= 100000)) {
+            error = '毎月の積立額は1,000～100,000円の範囲で入力してください。';
+        } else if (!(Number(rVal) >= 1 && Number(rVal) <= 15)) {
+            error = '想定利回りは1.0～15.0%の範囲で入力してください。';
+        } else if (!(Number.isInteger(Number(yVal)) && Number(yVal) >= 1 && Number(yVal) <= 40)) {
+            error = '積立期間は1～40年の整数で入力してください。';
+        }
+        if (error) {
+            clearResults();
+            showError(error);
             return;
         }
+        showError('');
         const A = getNumber('monthlyAmount');
         const annualRate = parseFloat(document.getElementById('annualRate').value) / 100;
         const years = parseInt(document.getElementById('years').value);
@@ -299,6 +334,9 @@
         document.getElementById('totalPrincipal').innerText = principalData[principalData.length - 1].toLocaleString() + " 円";
         document.getElementById('totalAmount').innerText = totalData[totalData.length - 1].toLocaleString() + " 円";
 
+        const noChart = typeof Chart === 'undefined';
+        document.getElementById('chart_error').style.display = noChart ? 'block' : 'none';
+        if (noChart) return;
         const ctx = document.getElementById('myChart').getContext('2d');
         if (myChart) myChart.destroy();
 
@@ -308,7 +346,7 @@
                 labels: labels,
                 datasets: [
                     { label: '投資累計額（元本）', data: principalData, backgroundColor: '#d4c9b0' },
-                    { label: '投資累計額 + 利回り（総額）', data: totalData, backgroundColor: '#185FA5' }
+                    { label: '投資累計額 + 運用益（総額）', data: totalData, backgroundColor: '#185FA5' }
                 ]
             },
             options: {
@@ -328,8 +366,15 @@
         document.getElementById('monthlyAmount').value = '';
         document.getElementById('annualRate').value = '';
         document.getElementById('years').value = '';
+        clearResults();
+        showError('');
+    }
+
+    function clearResults() {
         document.getElementById('totalPrincipal').innerText = '- 円';
         document.getElementById('totalAmount').innerText = '- 円';
+        document.getElementById('chart_error').style.display = 'none';
+        if (myChart) { myChart.destroy(); myChart = null; }
     }
 
     window.onload = resetForm;

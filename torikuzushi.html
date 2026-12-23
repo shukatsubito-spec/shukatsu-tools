@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>取り崩しシミュレーション</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- グラフ用ライブラリ：版を固定し、内容が改ざんされた場合は読み込まない設定 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+            integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE"
+            crossorigin="anonymous"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -87,6 +90,12 @@
         .diff-value { color: #185FA5; }
         .age-note { font-size: 0.85em; color: #185FA5; margin-top: 8px; font-weight: bold; }
         canvas { margin-top: 40px; }
+        @media (max-width: 560px) {
+            .container { padding: 20px 14px; }
+            .input-grid, .results-area { grid-template-columns: 1fr; }
+            .control.full, .btn-calc, .btn-reset { grid-column: 1; }
+            .btn-reset { width: 45%; }
+        }
         .site-link {
             text-align: center; display: block;
             text-decoration: none; color: #666;
@@ -136,6 +145,7 @@
         </div>
         <button type="button" class="btn-reset" onclick="resetForm()">リセット</button>
         <button type="button" class="btn-calc" onclick="calculate()">シミュレーション実行</button>
+        <p id="calc_error" role="alert" style="display:none; grid-column:1 / -1; color:#C62828; font-weight:bold; font-size:0.875em;"></p>
     </div>
 
     <div class="results-area">
@@ -156,6 +166,9 @@
     </div>
 
     <canvas id="longevityChart"></canvas>
+    <p id="chart_error" class="hint" style="display:none; font-size:0.75em; color:#666;">グラフを表示できませんでした。通信環境をご確認ください（上の計算結果はそのままご利用いただけます）。</p>
+
+    <p class="hint" style="line-height:1.7; margin-top:20px; color:#666;">※本シミュレーションは概算であり、将来の運用成果や資産の持続期間を保証するものではありません。税金・手数料・物価上昇は考慮していません。リスクの影響は「利回り－リスク²÷2」で簡易的に反映しています。判断はご自身の責任で行い、必要に応じて専門家にご相談ください。</p>
 
     <div class="footer-credit">
         <span>終活人.jp</span>
@@ -172,15 +185,26 @@
 
     let longevityChart = null;
 
+    // 全角数字・カンマ・「円」を取り除いて半角の数値文字列にする
+    function cleanNum(v) {
+        return String(v).normalize('NFKC').replace(/[,、円\s]/g, '');
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('calc_error');
+        el.textContent = msg;
+        el.style.display = msg ? 'block' : 'none';
+    }
+
     function formatCurrency(input) {
-        let value = input.value.replace(/,/g, '');
+        let value = cleanNum(input.value);
         if (!isNaN(value) && value !== "") {
             input.value = Number(value).toLocaleString();
         }
     }
 
     function getNumber(id) {
-        return parseFloat(document.getElementById(id).value.replace(/,/g, '')) || 0;
+        return Number(cleanNum(document.getElementById(id).value)) || 0;
     }
 
     function formatYearMonth(totalMonths) {
@@ -191,11 +215,9 @@
     }
 
     function calcEndAge(startAge, totalMonths) {
-        if (totalMonths >= 1200) return '（100歳以降も継続）';
-        const totalYears = totalMonths / 12;
-        const endAgeTotal = startAge + totalYears;
-        const endAgeYear  = Math.floor(endAgeTotal);
-        const endAgeMonth = Math.round((endAgeTotal - endAgeYear) * 12);
+        if (totalMonths >= 1200) return '（100年以上継続）';
+        const endAgeYear  = startAge + Math.floor(totalMonths / 12);
+        const endAgeMonth = totalMonths % 12;
         if (endAgeMonth > 0) {
             return '（' + endAgeYear + '歳' + endAgeMonth + 'ヶ月で枯渇）';
         } else {
@@ -204,32 +226,42 @@
     }
 
     function calculate() {
-        var aVal  = document.getElementById('totalAssets').value.replace(/,/g,'');
-        var wVal  = document.getElementById('monthlyWithdrawal').value.replace(/,/g,'');
+        var aVal  = cleanNum(document.getElementById('totalAssets').value);
+        var wVal  = cleanNum(document.getElementById('monthlyWithdrawal').value);
         var rVal  = document.getElementById('annualRate').value;
         var skVal = document.getElementById('annualRisk').value;
 
+        var ageVal = document.getElementById('startAge').value;
+        var error = '';
         if (aVal === '' || wVal === '' || rVal === '' || skVal === '') {
-            document.getElementById('resNoInvest').innerHTML   = '-';
-            document.getElementById('resWithInvest').innerHTML = '-';
-            document.getElementById('resDiff').innerHTML       = '-';
-            document.getElementById('ageNoInvest').textContent  = '';
-            document.getElementById('ageWithInvest').textContent = '';
-            alert('資産額・取崩額・利回り・リスクをすべて入力してください。');
+            error = '資産額・取崩額・利回り・リスクをすべて入力してください。';
+        } else if (!(Number(aVal) > 0) || !(Number(wVal) > 0)) {
+            error = '資産額と取崩額は、1円以上の数字で入力してください。';
+        } else if (!(Number(rVal) >= 0 && Number(rVal) <= 15)) {
+            error = '想定利回りは0～15%の範囲で入力してください。';
+        } else if (!(Number(skVal) >= 0 && Number(skVal) <= 50)) {
+            error = '想定リスクは0～50%の範囲で入力してください。';
+        } else if (ageVal !== '' && !(Number(ageVal) >= 0 && Number(ageVal) <= 100)) {
+            error = '開始年齢は0～100歳の範囲で入力してください。';
+        }
+        if (error) {
+            clearResults();
+            showError(error);
             return;
         }
+        showError('');
 
         var principal  = getNumber('totalAssets');
         var withdrawal = getNumber('monthlyWithdrawal');
         var annualRate = parseFloat(rVal) / 100;
         var annualRisk = parseFloat(skVal) / 100;
-        var startAge   = parseFloat(document.getElementById('startAge').value) || 0;
+        var startAge   = Math.floor(parseFloat(ageVal)) || 0;
 
         // リスク調整後の実効年利: 年利 - 0.5 × リスク²
         var effectiveRate = annualRate - 0.5 * annualRisk * annualRisk;
 
         // 運用なし
-        var monthsNoInvest = Math.floor(principal / withdrawal);
+        var monthsNoInvest = Math.min(1200, Math.floor(principal / withdrawal)); // 100年で打ち切り
 
         // 運用あり（正確な月利換算）
         var r = Math.pow(1 + effectiveRate, 1/12) - 1;
@@ -243,7 +275,10 @@
         document.getElementById('resNoInvest').innerHTML   = formatYearMonth(monthsNoInvest);
         document.getElementById('resWithInvest').innerHTML = formatYearMonth(monthsWithInvest);
         var diff = monthsWithInvest - monthsNoInvest;
-        document.getElementById('resDiff').innerHTML = diff > 0 ? formatYearMonth(diff) : '0年0ヶ月';
+        document.getElementById('resDiff').innerHTML =
+            (monthsNoInvest >= 1200 && monthsWithInvest >= 1200) ? 'どちらも100年以上' :
+            diff > 0 ? formatYearMonth(diff) + (monthsWithInvest >= 1200 ? '以上' : '') :
+            diff < 0 ? formatYearMonth(-diff) + '短くなる' : '差なし';
 
         // 取り崩し終了年齢（開始年齢が入力されている場合のみ）
         if (startAge > 0) {
@@ -258,15 +293,18 @@
     }
 
     function updateChart(val1, val2, startAge) {
+        var noChart = typeof Chart === 'undefined';
+        document.getElementById('chart_error').style.display = noChart ? 'block' : 'none';
+        if (noChart) return;
         var ctx = document.getElementById('longevityChart').getContext('2d');
         if (longevityChart) longevityChart.destroy();
 
         var label1, label2;
         if (startAge > 0) {
-            var end1 = (startAge + val1 / 12).toFixed(1);
-            var end2 = (startAge + val2 / 12).toFixed(1);
-            label1 = '運用なし（' + end1 + '歳まで）';
-            label2 = '運用あり（' + end2 + '歳まで）';
+            var end1 = val1 >= 1200 ? '100年以上' : (startAge + val1 / 12).toFixed(1) + '歳まで';
+            var end2 = val2 >= 1200 ? '100年以上' : (startAge + val2 / 12).toFixed(1) + '歳まで';
+            label1 = '運用なし（' + end1 + '）';
+            label2 = '運用あり（' + end2 + '）';
         } else {
             label1 = '運用なし';
             label2 = '運用あり';
@@ -307,12 +345,18 @@
         document.getElementById('annualRate').value      = '';
         document.getElementById('annualRisk').value      = '';
         document.getElementById('startAge').value        = '';
+        clearResults();
+        showError('');
+    }
+
+    function clearResults() {
         document.getElementById('resNoInvest').innerHTML   = '-';
         document.getElementById('resWithInvest').innerHTML = '-';
         document.getElementById('resDiff').innerHTML       = '-';
         document.getElementById('ageNoInvest').textContent  = '';
         document.getElementById('ageWithInvest').textContent = '';
         if (longevityChart) { longevityChart.destroy(); longevityChart = null; }
+        document.getElementById('chart_error').style.display = 'none';
     }
 
     window.onload = resetForm;

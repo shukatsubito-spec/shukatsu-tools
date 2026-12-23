@@ -41,15 +41,15 @@
   <p class="site-name">終活人.jp</p>
 
   <div class="tab-row">
-    <div class="tab active" onclick="switchTab('terms')">利用規約</div>
-    <div class="tab" onclick="switchTab('privacy')">プライバシーポリシー</div>
+    <div class="tab active" onclick="switchTab('terms', this)">利用規約</div>
+    <div class="tab" onclick="switchTab('privacy', this)">プライバシーポリシー</div>
   </div>
 
   <!-- 利用規約 -->
   <div class="section active" id="terms">
     <div class="doc-header">
       <p>本規約は、終活人.jp（以下「当サイト」）をご利用いただく前に必ずお読みください。</p>
-      <p class="updated">制定日：2026年4月　最終更新：2026年4月</p>
+      <p class="updated">制定日：2026年4月　最終更新：2026年12月</p>
     </div>
 
     <h2>第1条　目的と位置づけ</h2>
@@ -70,14 +70,20 @@
       <li>AIへの入力には、氏名・住所・口座番号等の個人情報を含めないようにご注意ください。</li>
     </ul>
 
-    <h2>第3条　免責事項</h2>
+    <h2>第3条　当サイトの使い方と責任の範囲</h2>
+    <p>当サイトのツールやプロンプト例は、ご自身が疑問に思っていることや気がかりなことを整理するためのものです。次の流れでのご利用をおすすめします。</p>
+    <ul>
+      <li><strong>①整理する：</strong>当サイトのツールやプロンプト例を使って、知りたいこと・迷っていることを書き出す</li>
+      <li><strong>②AIに相談する：</strong>プロンプト例をもとにAIへ質問し、ご自身の考えをまとめる</li>
+      <li><strong>③専門家に相談する：</strong>考えがまとまったら、弁護士・司法書士・税理士・医師等の専門家に相談し、確認したうえで判断・実行する</li>
+    </ul>
 
     <div class="important-box">
-      <p class="wt">AI利用による損害について</p>
-      <p>当サイトが提供するプロンプト例を参考にしてAIを利用した結果、生じた損害・不利益・トラブルについては、利用者ご本人の責任に帰属するものとし、当サイト運営者は一切の責任を負いません。</p>
+      <p class="wt">最終的な判断は、専門家に確認のうえご自身で</p>
+      <p>当サイトの内容やAIの回答は、考えを整理するための参考情報です。そのまま結論とせず、重要な判断や手続きの前に必ず専門家へご相談ください。AIの回答をもとにした判断・行動は、利用者ご自身の責任で行っていただくようお願いします。</p>
     </div>
 
-    <p>当サイト運営者は以下について免責とします。</p>
+    <p>当サイト運営者は、以下の事項について保証するものではなく、これらによって生じた損害について責任を負いません。ただし、当サイト運営者に故意または過失がある場合など、法令により当サイト運営者が責任を負うべき場合は、この限りではありません。</p>
     <ul>
       <li>AIが提供した情報の正確性・完全性・最新性</li>
       <li>AIの回答を参考に行った判断・行動の結果</li>
@@ -119,7 +125,7 @@
   <div class="section" id="privacy">
     <div class="doc-header">
       <p>当サイトにおける個人情報の取り扱いについて定めます。</p>
-      <p class="updated">制定日：2026年4月　最終更新：2026年4月</p>
+      <p class="updated">制定日：2026年4月　最終更新：2026年12月</p>
     </div>
 
     <h2>第1条　運営者情報</h2>
@@ -149,12 +155,19 @@
     </ul>
     <p>専門家（弁護士・司法書士・税理士等）へのご紹介を行う場合も、ご本人の同意なく個人情報を共有することはありません。</p>
 
-    <h2>第5条　Googleサービスの利用について</h2>
+    <h2>第5条　外部サービスの利用について</h2>
     <p>当サイトはGoogleサイト・Googleフォームを利用しています。これらのサービスにおける個人情報の取り扱いはGoogleのプライバシーポリシーに準拠します。</p>
     <ul>
       <li>Googleプライバシーポリシー：https://policies.google.com/privacy</li>
     </ul>
     <p>また当サイトはGoogle Analyticsを利用してアクセス解析を行う場合があります。収集される情報は匿名であり、個人を特定するものではありません。</p>
+    <h3>文字・グラフの表示などに利用している外部サービス</h3>
+    <p>当サイトの各ツールを表示する際、お使いのブラウザから次のサービスへ通信が行われ、IPアドレス、ブラウザの種類、閲覧しているページに関する情報などが送信されます。各ツールに入力された内容が、これらのサービスに送信されることはありません。</p>
+    <ul>
+      <li><strong>Google Fonts（Google）：</strong>文字のデザイン（フォント）を表示するため</li>
+      <li><strong>jsDelivr（Volentio JSD Limited）：</strong>一部のシミュレーションでグラフを表示するため<br>プライバシーポリシー：https://www.jsdelivr.com/terms/privacy-policy</li>
+      <li><strong>GitHub Pages（GitHub）：</strong>各ツールのページを公開・配信するため</li>
+    </ul>
 
     <h2>第6条　AIサービスの利用について</h2>
     <div class="warning-box">
@@ -184,11 +197,11 @@
 </div>
 
 <script>
-function switchTab(tab) {
+function switchTab(tab, btn) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById(tab).classList.add('active');
-  event.target.classList.add('active');
+  btn.classList.add('active');
 }
 </script>
 </body>

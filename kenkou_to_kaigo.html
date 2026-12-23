@@ -29,7 +29,6 @@ body {
   line-height: 1.8;
   background: #F5F0E8;
   color: #1f2937;
-  overflow-x: hidden;
   word-break: break-word;
 }
 
@@ -631,12 +630,12 @@ function setFsz(pct, btn) {
     <div class="panel-desc">
       転倒・骨折・脳卒中・事故など、<strong>ある出来事を境に急速にADL（日常生活動作）が低下</strong>するパターンです。
       「自転車で転んで大腿骨を骨折し、そのまま寝たきりに」という経路がこれにあたります。
-      全国統計では骨折・転倒13.9%、脳血管疾患16.1%が要介護の主因となっています。
+      厚生労働省の2025年調査では、介護が必要となった主な原因のうち骨折・転倒が14.6%、脳血管疾患が12.5%を占めています。
     </div>
 
     <div class="stat-row">
       <div class="stat-card"><div class="stat-num num-t1">数日〜</div><div class="stat-label">変化のスピード</div></div>
-      <div class="stat-card"><div class="stat-num num-t1">13.9%</div><div class="stat-label">骨折・転倒が原因</div></div>
+      <div class="stat-card"><div class="stat-num num-t1">14.6%</div><div class="stat-label">骨折・転倒が原因</div></div>
       <div class="stat-card"><div class="stat-num num-t1">約40日</div><div class="stat-label">要介護認定の平均期間</div></div>
     </div>
 
@@ -734,7 +733,7 @@ function setFsz(pct, btn) {
           <span class="step-time">平均約40日で認定</span>
         </div>
         <div class="step-body">
-          認定調査（平均11日）＋ 主治医意見書作成（平均17.8日）＋ 審査判定。
+          認定調査（平均約11日）＋ 主治医意見書作成（平均約18日）＋ 審査判定。
           この「認定待ち」の間の支援切れを防ぐ設計が重要です。
           認定後は介護保険サービスの利用が始まります。
         </div>
@@ -753,7 +752,7 @@ function setFsz(pct, btn) {
             <div class="hoken-card-title">🏛 公的保険</div>
             <ul class="hoken-list">
               <li><strong>公的医療保険</strong>（健保・国保）<br>入院・手術・リハビリの医療費をカバー</li>
-              <li><strong>介護保険</strong>（40歳以上）<br>要介護認定後の介護サービス費用に適用</li>
+              <li><strong>介護保険</strong>（40歳以上）<br>要介護認定後の介護サービス費用に適用<br>※40〜64歳は脳血管疾患など「特定疾病」が原因の場合のみ（交通事故などのけがは対象外）</li>
               <li><strong>障害年金</strong><br>重度後遺症で就労困難な場合に受給可能性あり</li>
             </ul>
           </div>
@@ -795,12 +794,12 @@ function setFsz(pct, btn) {
     <div class="panel-desc">
       フレイル・サルコペニア・低栄養・認知症の進行などにより、<strong>小さな変化が蓄積しながら徐々に生活機能が低下</strong>するパターンです。
       インフレによる食費削減→低栄養→フレイルという<strong>社会経済的な連鎖</strong>も含まれます。
-      認知症は全国統計で要介護原因の第1位（16.6%）で、この経路の代表例です。
+      認知症は同じ2025年調査で介護が必要となった原因の第1位（16.7%）で、この経路の代表例です。
     </div>
 
     <div class="stat-row">
       <div class="stat-card"><div class="stat-num num-t2">数年</div><div class="stat-label">変化のスピード目安</div></div>
-      <div class="stat-card"><div class="stat-num num-t2">16.6%</div><div class="stat-label">認知症が最多原因</div></div>
+      <div class="stat-card"><div class="stat-num num-t2">16.7%</div><div class="stat-label">認知症が最多原因</div></div>
       <div class="stat-card"><div class="stat-num num-t2">早期介入</div><div class="stat-label">余地が最も大きい</div></div>
     </div>
 
@@ -929,7 +928,7 @@ function setFsz(pct, btn) {
           <div class="hoken-card public">
             <div class="hoken-card-title">🏛 公的保険</div>
             <ul class="hoken-list">
-              <li><strong>介護保険</strong>（40歳以上）<br>フレイル・認知症進行後の要介護認定でサービス利用可</li>
+              <li><strong>介護保険</strong>（40歳以上）<br>フレイル・認知症進行後の要介護認定でサービス利用可<br>※40〜64歳は初老期認知症など「特定疾病」が原因の場合のみ</li>
               <li><strong>公的医療保険</strong><br>慢性疾患の通院・投薬・入院費をカバー</li>
               <li><strong>高額療養費制度</strong><br>月の医療費が一定額を超えた場合に払い戻し</li>
             </ul>
@@ -1130,7 +1129,8 @@ function setFsz(pct, btn) {
     <b>ご利用にあたって：</b><br>
     本ページは終活の入口として「知る・整理する」ことを目的とした学習用コンテンツです。
     介護・医療・福祉に関する最終判断は、必ず専門家（ケアマネジャー・医師・地域包括支援センター等）にご確認ください。
-    AIへの質問時には、個人を特定できる情報（氏名・住所・口座番号等）は入力しないようお願いします。
+    AIへの質問時には、個人を特定できる情報（氏名・住所・口座番号等）は入力しないようお願いします。<br>
+    【統計の出典】介護が必要となった主な原因：厚生労働省「2025（令和7）年 国民生活基礎調査」（要支援を含む総数）／認定までの期間：厚生労働省 介護保険総合データベース集計（2023年度申請分）
   </div>
 
   <p style="font-size:0.75em; color:#9ca3af; margin-top:12px; line-height:1.7;">
@@ -1170,10 +1170,32 @@ function toggleStep(el) {
   el.classList.toggle('open');
 }
 
+// コピー処理（埋め込み表示などでクリップボード機能が使えない場合は従来方式に切り替え）
+function copyTextSafe(text){
+  function fallback(){
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(fallback);
+  }
+  return fallback();
+}
+
 // AIプロンプトのコピー
 function copyPrompt(btn) {
   var text = btn.previousElementSibling.textContent.trim();
-  navigator.clipboard.writeText(text).then(function() {
+  copyTextSafe(text).then(function() {
     btn.textContent = '✓ コピー済';
     btn.classList.add('copied');
     setTimeout(function() {
@@ -1181,18 +1203,7 @@ function copyPrompt(btn) {
       btn.classList.remove('copied');
     }, 2000);
   }).catch(function() {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    btn.textContent = '✓ コピー済';
-    btn.classList.add('copied');
-    setTimeout(function() {
-      btn.textContent = 'コピー';
-      btn.classList.remove('copied');
-    }, 2000);
+    alert('コピーできませんでした。文章を選択して手動でコピーしてください。');
   });
 }
 </script>

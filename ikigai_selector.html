@@ -498,7 +498,7 @@
       </div>
       <div style="margin-top:0.625em; font-size:0.875em; color:var(--gray-text); margin-bottom:0.375em;">コピーしたらAIに貼り付けてください：</div>
       <div class="ai-links">
-        <a href="https://chat.openai.com" target="_blank" rel="noopener" class="ai-link chatgpt">ChatGPT</a>
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener" class="ai-link chatgpt">ChatGPT</a>
         <a href="https://claude.ai" target="_blank" rel="noopener" class="ai-link claude">Claude</a>
         <a href="https://gemini.google.com" target="_blank" rel="noopener" class="ai-link gemini">Gemini</a>
       </div>
@@ -525,6 +525,28 @@
 </div>
 
 <script>
+// コピー処理（埋め込み表示などでクリップボード機能が使えない場合は従来方式に切り替え）
+function copyTextSafe(text){
+  function fallback(){
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(fallback);
+  }
+  return fallback();
+}
+
   const state = { style: null, type: null, cost: null };
   let currentStep = 1;
   const totalSteps = 3;
@@ -677,8 +699,9 @@
   }
 
   function copyPrompt() {
-    navigator.clipboard.writeText(document.getElementById('promptBox').textContent)
-      .then(() => alert('コピーしました！AIに貼り付けてください。'));
+    copyTextSafe(document.getElementById('promptBox').textContent)
+      .then(() => alert('コピーしました！AIに貼り付けてください。'))
+      .catch(() => alert('コピーできませんでした。文章を選択して手動でコピーしてください。'));
   }
 
   updateProgress();

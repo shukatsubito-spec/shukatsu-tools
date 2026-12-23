@@ -65,7 +65,6 @@ body {
   font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
   font-size: 1em;
   line-height: 1.8;
-  overflow-x: hidden;
   word-break: break-word;
 }
 
@@ -99,7 +98,7 @@ body {
   background: var(--white);
   border-bottom: 1px solid var(--line);
   position: sticky;
-  top: 36px; /* 文字拡大バーの高さ分下げる */
+  top: 35px; /* 文字拡大バーの高さ分下げる */
   z-index: 100;
   box-shadow: 0 2px 8px rgba(31,41,55,.06);
 }
@@ -166,7 +165,7 @@ body {
   font-weight: 700;
 }
 
-section.content-sec { margin-bottom: 40px; scroll-margin-top: 80px; }
+section.content-sec { margin-bottom: 40px; scroll-margin-top: 95px; }
 
 /* ===== A〜D CARDS ===== */
 .ad-cards { display: flex; flex-direction: column; gap: 14px; }
@@ -1145,14 +1144,15 @@ const MAN = 10000;
 const fmt = new Intl.NumberFormat('ja-JP', { style:'currency', currency:'JPY', maximumFractionDigits:0 });
 const LP_KEY = 'lp2-money-v1';
 
-function makeRow(section, name='', man=''){
+function makeRow(section, name='', man='', salary=false){
   const row = document.createElement('div');
   row.className = 'lp-row';
   row.dataset.section = section;
+  if(salary) row.dataset.salary = '1'; // 賞与の計算対象（給与の行）
   row.innerHTML = `
     <input type="text" placeholder="項目名" value="${escHTML(name)}">
     <div class="amount-wrap">
-      <input type="number" inputmode="decimal" step="0.1" min="0" value="${man}" placeholder="0.0">
+      <input type="number" inputmode="decimal" step="0.1" min="0" value="${escHTML(man)}" placeholder="0.0">
       <span class="unit">万円</span>
     </div>
     <button class="lp-del" title="削除">×</button>
@@ -1161,22 +1161,22 @@ function makeRow(section, name='', man=''){
   row.querySelectorAll('input').forEach(i => i.addEventListener('input', compute));
   return row;
 }
-function escHTML(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function escHTML(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 const incomeRows = document.getElementById('incomeRows');
 const expenseRows = document.getElementById('expenseRows');
 const incomeInit = [['給与','0.0'],['公的年金','0.0'],['配当・その他','0.0'],['その他','0.0'],['その他','0.0']];
-const expenseInit = new Array(7).fill(null).map(() => ['項目名','0.0']);
+const expenseInit = new Array(7).fill(null).map(() => ['','0.0']);
 
 function mountInitial(){
-  incomeInit.forEach(([n,v]) => incomeRows.appendChild(makeRow('income',n,v)));
+  incomeInit.forEach(([n,v],i) => incomeRows.appendChild(makeRow('income',n,v,i===0)));
   expenseInit.forEach(([n,v]) => expenseRows.appendChild(makeRow('expense',n,v)));
 }
 function sum(container){ return [...container.querySelectorAll('.lp-row input[type=number]')].reduce((a,i)=>a+(parseFloat(i.value)||0)*MAN,0); }
 function compute(){
   const mI = sum(incomeRows), mE = sum(expenseRows), mB = mI - mE;
   const bonus = Math.max(0, parseFloat(document.getElementById('bonusMonths').value)||0);
-  const firstNum = incomeRows.querySelector('.lp-row input[type=number]');
+  const firstNum = incomeRows.querySelector('.lp-row[data-salary] input[type=number]');
   const sal = firstNum ? (parseFloat(firstNum.value)||0)*MAN : 0;
   const yI = (mI-sal)*12 + sal*(12+bonus), yE = mE*12, yB = yI - yE;
   const vals = { mIncome:mI, mExpense:mE, mBalance:mB, yIncome:yI, yExpense:yE, yBalance:yB };
@@ -1201,7 +1201,7 @@ function maybeSave(){
   const data = { bonus:document.getElementById('bonusMonths').value, income:collect(incomeRows), expense:collect(expenseRows) };
   try{ localStorage.setItem(LP_KEY, JSON.stringify(data)); }catch(_){}
 }
-function collect(c){ return [...c.querySelectorAll('.lp-row')].map(r=>({name:r.querySelector('input[type=text]').value,man:r.querySelector('input[type=number]').value})); }
+function collect(c){ return [...c.querySelectorAll('.lp-row')].map(r=>({name:r.querySelector('input[type=text]').value,man:r.querySelector('input[type=number]').value,salary:!!r.dataset.salary})); }
 function restore(){
   try{
     const raw = localStorage.getItem(LP_KEY);
@@ -1209,7 +1209,7 @@ function restore(){
     const data = JSON.parse(raw);
     document.getElementById('bonusMonths').value = data.bonus ?? '0';
     incomeRows.innerHTML=''; expenseRows.innerHTML='';
-    (data.income?.length ? data.income : incomeInit.map(([n,v])=>({name:n,man:v}))).forEach(o=>incomeRows.appendChild(makeRow('income',o.name,o.man)));
+    (data.income?.length ? data.income : incomeInit.map(([n,v],i)=>({name:n,man:v,salary:i===0}))).forEach((o,i)=>incomeRows.appendChild(makeRow('income',o.name,o.man,o.salary===undefined ? i===0 : o.salary)));
     (data.expense?.length ? data.expense : expenseInit.map(([n,v])=>({name:n,man:v}))).forEach(o=>expenseRows.appendChild(makeRow('expense',o.name,o.man)));
     compute();
   }catch(_){ incomeRows.innerHTML=''; expenseRows.innerHTML=''; mountInitial(); compute(); }
@@ -1228,8 +1228,8 @@ restore();
 
 // ===== 保険診断 =====
 const insMap = {
-  injury:   { title:'傷害・人身傷害補償',  level:'warn', badge:'⚠️ ちょっとまずいかも', desc:'歩行中・自転車乗車中のケガに対応する補償が確認できていません。自動車保険の車外補償や傷害保険を確認しましょう。', links:[{text:'比較サイトで確認',href:'https://www.hoken-mammoth.jp/',cls:'outline'}] },
-  liability:{ title:'個人賠償責任保険',    level:'warn', badge:'⚠️ ちょっとまずいかも', desc:'自転車事故で相手にケガをさせた場合の備えが確認できていません。火災保険や自動車保険の特約として付けられる場合もあります。', links:[{text:'特約を確認する',href:'https://www.hoken-mammoth.jp/',cls:'outline'}] },
+  injury:   { title:'傷害・人身傷害補償',  level:'warn', badge:'⚠️ ちょっとまずいかも', desc:'歩行中・自転車乗車中のケガに対応する補償が確認できていません。自動車保険の車外補償や傷害保険を確認しましょう。', links:[{text:'保険クリニックで相談する',href:'https://www.hoken-clinic.com/',cls:'outline'}] },
+  liability:{ title:'個人賠償責任保険',    level:'warn', badge:'⚠️ ちょっとまずいかも', desc:'自転車事故で相手にケガをさせた場合の備えが確認できていません。火災保険や自動車保険の特約として付けられる場合もあります。', links:[{text:'保険クリニックで特約を相談する',href:'https://www.hoken-clinic.com/',cls:'outline'}] },
   critical: { title:'三大疾病・がん保険',  level:'ng',   badge:'🔴 だいぶまずいかも',   desc:'がん・心疾患・脳卒中への備えが確認できていません。治療の長期化や収入減少のリスクが高まります。早めの確認をおすすめします。', links:[{text:'がん保険を比較',href:'https://hoken.kakaku.com/',cls:'outline'}] },
   nursing:  { title:'介護保険（民間）',    level:'ng',   badge:'🔴 だいぶまずいかも',   desc:'介護が必要になった場合の費用リスクへの備えが確認できていません。公的介護保険だけでは自己負担が大きくなる場合があります。', links:[{text:'介護保険を比較',href:'https://hoken.kakaku.com/',cls:'outline'}] },
   fire:     { title:'火災保険・地震保険',  level:'ng',   badge:'🔴 だいぶまずいかも',   desc:'自宅への火災・地震リスクへの備えが確認できていません。特に地震保険は火災保険とセットでの加入が基本です。', links:[{text:'火災保険を比較',href:'https://hoken.kakaku.com/',cls:'outline'}] }

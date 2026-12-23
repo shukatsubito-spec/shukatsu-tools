@@ -13,11 +13,12 @@
   background: rgba(255,255,255,.96);
   border-bottom: 1px solid #e2e8f0;
   padding: 6px 14px;
+  flex-wrap: wrap; /* スマホでは折り返す */
   display: flex; justify-content: center; align-items: center; gap: 8px;
   backdrop-filter: blur(4px);
   font-size: 11px !important; /* 拡大率に関係なく固定 */
 }
-#font-size-bar span { font-size: 11px !important; color: #64748b; margin-right: 2px; }
+#font-size-bar span { white-space: nowrap; font-size: 11px !important; color: #64748b; margin-right: 2px; }
 .fsz-btn {
   border: 1px solid #B5D4F4; background: #fff; color: #185FA5;
   border-radius: 6px; padding: 4px 10px; font-size: 11px !important;
@@ -76,7 +77,6 @@ body {
   font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
   font-size: 1em;
   line-height: 1.8;
-  overflow-x: hidden;
   word-break: break-word;
 }
 
@@ -616,13 +616,36 @@ function resetAll(){
     <b>ご利用にあたって：</b>
     本ページは終活の入口として「知る・整理する」ことを目的とした学習用コンテンツです。
     遺言・相続・税務・法務・医療・介護に関する最終判断は、必ず専門家（税理士・司法書士・弁護士・ケアマネジャー等）にご確認ください。
-    AIへの質問時には、個人を特定できる情報（氏名・住所・口座番号等）は入力しないようお願いします。
+    AIへの質問時には、個人を特定できる情報（氏名・住所・口座番号等）は入力しないようお願いします。<br>
+    ※2026年6月公布の改正民法により、電子データで作成し法務局で保管する「保管証書遺言」の新設などが決まっています（公布から3年以内に施行予定）。最新の情報は法務省のサイト等でご確認ください。
   </div>
 </div>
 
 <script>
 (function(){
 'use strict';
+
+// コピー処理（埋め込み表示などでクリップボード機能が使えない場合は従来方式に切り替え）
+function copyTextSafe(text){
+  function fallback(){
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(fallback);
+  }
+  return fallback();
+}
 
 // ===== データ定義 =====
 const STAGES = [
@@ -751,13 +774,13 @@ const STAGES = [
     sub: '「何がどこにあるか」を家族が辿れる状態に',
     color: '#1a3a6e', colorLight: '#e8f0ff',
     checks: [
-      '重要書類の所在リスト（保険証券・登記簿・年金手帳・通帳等）を作った',
+      '重要書類の所在リスト（保険証券・登記簿・年金手帳（基礎年金番号通知書）・通帳等）を作った',
       '解約・名義変更に必要な情報の整理方法を知っている',
       '家族が最初に連絡すべき先の優先順位を考えた',
       '書類の保管場所を家族の誰かに伝えている'
     ],
     prompts: [
-      '重要書類の所在リスト（保険証券・登記簿・年金手帳・通帳・実印・印鑑証明等）のテンプレートを作ってください。',
+      '重要書類の所在リスト（保険証券・登記簿・年金手帳（基礎年金番号通知書）・通帳・実印・印鑑証明等）のテンプレートを作ってください。',
       '解約/名義変更に必要な情報のメモ欄を含む表を作ってください。',
       '家族が最初に連絡すべき先（親族・主治医・金融機関等）の優先順位リストを作ってください。'
     ]
@@ -806,17 +829,19 @@ function loadState(){
   try {
     const raw = localStorage.getItem(STATE_KEY);
     if(raw) state = JSON.parse(raw);
+    if(!state || typeof state !== 'object' || Array.isArray(state)) state = {};
   } catch(_){ state = {}; }
 }
 function saveState(){
   try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch(_){}
 }
 function getStageState(id){
-  if(!state[id]) state[id] = { checks: {}, cleared: false, open: false };
+  if(!state[id] || typeof state[id] !== 'object' || !state[id].checks) state[id] = { checks: {}, cleared: false, open: false };
   return state[id];
 }
 
 // ===== 全体進捗の更新 =====
+let prevCleared = null; // 直前の解決数（全解決した瞬間だけゴールへ移動するため）
 function updateOverallProgress(){
   const total = STAGES.length;
   const cleared = STAGES.filter(s => getStageState(s.id).cleared).length;
@@ -831,13 +856,15 @@ function updateOverallProgress(){
     banner.classList.add('show');
     const tags = STAGES.map(s => `<span class="goal-tag">✓ ${s.title}</span>`).join('');
     document.getElementById('goalTags').innerHTML = tags;
-    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if(prevCleared !== null && prevCleared < total) banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } else {
     banner.classList.remove('show');
   }
+  prevCleared = cleared;
 }
 
 // ===== ステージカードの描画 =====
+const promptOpen = {}; // 質問テンプレの開閉状態（再描画しても閉じないように保持）
 function renderStages(){
   const wrap = document.getElementById('stagesWrap');
   wrap.innerHTML = '';
@@ -918,8 +945,8 @@ function renderStages(){
     // AIプロンプト
     const promptArea = document.createElement('div');
     promptArea.className = 'prompt-area';
-    promptArea.dataset.open = 'false';
-    let promptsHTML = `<button class="prompt-toggle" onclick="this.parentElement.dataset.open=this.parentElement.dataset.open==='true'?'false':'true'">
+    promptArea.dataset.open = promptOpen[stage.id] ? 'true' : 'false';
+    let promptsHTML = `<button class="prompt-toggle">
       <span class="pt-badge">AI</span> ChatGPTへ相談する質問テンプレ（クリックで開閉）
     </button>
     <div class="prompt-items">`;
@@ -930,13 +957,17 @@ function renderStages(){
           <div class="prompt-text">${escapeHTML(p)}</div>
           <div class="prompt-actions">
             <button class="btn-copy" data-text="${escapeAttr(p)}">コピー</button>
-            <a class="btn-chatgpt" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPTを開く ↗</a>
+            <a class="btn-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPTを開く ↗</a>
           </div>
         </div>
       `;
     });
     promptsHTML += '</div>';
     promptArea.innerHTML = promptsHTML;
+    promptArea.querySelector('.prompt-toggle').addEventListener('click', () => {
+      promptOpen[stage.id] = !promptOpen[stage.id];
+      promptArea.dataset.open = promptOpen[stage.id] ? 'true' : 'false';
+    });
     body.appendChild(promptArea);
 
     // クリアボタン
@@ -957,7 +988,7 @@ function renderStages(){
       btn.addEventListener('click', async () => {
         const text = btn.dataset.text;
         try {
-          await navigator.clipboard.writeText(text);
+          await copyTextSafe(text);
           btn.textContent = 'コピー済み ✓';
           btn.classList.add('ok');
           setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('ok'); }, 1500);

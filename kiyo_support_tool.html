@@ -494,7 +494,8 @@ footer p { margin-top: .4em; }
         <li>本ツールは<strong>法律上の助言・鑑定・鑑定書の作成を行うものではありません。</strong></li>
         <li>本ツールの計算結果・レポートは、裁判所・調停・審判等において法的効力を有するものではありません。</li>
         <li>寄与分・遺留分の認定は事案の個別事情によって大きく異なります。最終的な判断は必ず弁護士・司法書士等の資格を有する専門家にご相談ください。</li>
-        <li>本ツールの利用により生じた損害・不利益について、終活人.jp および本ツール提供者は一切の責任を負いません。</li>
+        <li>本ツールは、ご自身の疑問や状況を整理し、専門家への相談につなげるためのものです。整理した内容をもとに考えをまとめ、重要な判断や手続きの前には必ず弁護士等の専門家にご相談ください。</li>
+        <li>本ツールの試算結果をもとにした判断・行動は、ご利用者ご自身の責任で行ってください。これにより生じた損害について、終活人.jpおよび本ツール提供者は責任を負いません。ただし、終活人.jpおよび本ツール提供者に故意または過失がある場合など、法令により責任を負うべき場合は、この限りではありません。</li>
         <li>本ツールの情報・計算式は予告なく変更・終了する場合があります。</li>
       </ul>
 
@@ -553,7 +554,8 @@ footer p { margin-top: .4em; }
       <ul>
         <li>本ツールは法律上の助言・鑑定を行うものではなく、その出力は裁判所・調停・審判等において法的効力を有しません。</li>
         <li>寄与分・遺留分の認定は個別事情によって大きく異なります。最終判断は必ず弁護士・司法書士等の専門家にご相談ください。</li>
-        <li>本ツールの利用により生じた直接的・間接的損害・不利益について、終活人.jpおよび本ツール提供者は一切の責任を負いません。</li>
+        <li>本ツールは、ご自身の疑問や状況を整理し、専門家への相談につなげるためのものです。整理した内容をもとに考えをまとめ、重要な判断や手続きの前には必ず弁護士等の専門家にご相談ください。</li>
+        <li>本ツールの試算結果をもとにした判断・行動は、ご利用者ご自身の責任で行ってください。これにより生じた損害について、終活人.jpおよび本ツール提供者は責任を負いません。ただし、終活人.jpおよび本ツール提供者に故意または過失がある場合など、法令により責任を負うべき場合は、この限りではありません。</li>
         <li>本ツールの情報・計算式は予告なく変更・終了する場合があります。</li>
         <li>入力内容の正確性はご利用者ご自身の責任において管理してください。</li>
       </ul>
@@ -568,7 +570,7 @@ footer p { margin-top: .4em; }
       </ul>
 
       <h3>第４条　証拠としての効力</h3>
-      <p>本ツールのレポートおよびCSは補助資料です。実際の証拠としては領収書・カード明細・診療明細・写真等の客観的資料が優先されます。本ツールへの入力の正確性はご利用者ご自身の責任で管理してください。</p>
+      <p>本ツールのレポートおよびCSVは補助資料です。実際の証拠としては領収書・カード明細・診療明細・写真等の客観的資料が優先されます。本ツールへの入力の正確性はご利用者ご自身の責任で管理してください。</p>
 
       <h3>第５条　著作権・利用制限</h3>
       <p>本ツールの著作権は終活人.jpに帰属します。個人の非営利目的での利用に限り、無断転載・商用利用・再配布は禁止します。</p>
@@ -731,12 +733,12 @@ footer p { margin-top: .4em; }
           <button class="btn primary" id="calcKiyo">計算する</button>
         </div>
         <div class="card-body">
-          <div class="note">※支援ログ（①）の集計値を自動的に取り込みます。ログ未入力の場合は下記の手動入力値を使います。</div>
+          <div class="note">※支援ログ（①）の集計値を自動的に取り込みます。ログ未入力の場合は下記の手動入力値を使います。<br>※<strong>「週あたり頻度」を入力すると、年間の支援時間を「頻度 × 1回あたりの時間 × 52週」で計算します。</strong>1回あたりの時間は、ログがあれば支援した1日あたりの平均、なければ下の入力値を使います。空欄の場合は、ログの合計時間を年間に換算します。</div>
           <div class="hr"></div>
           <div class="form-row">
             <div class="form-group shrink"><label>時間単価（円/時間）</label><input type="number" id="k_rate" value="2000" min="0" step="100"/></div>
             <div class="form-group shrink"><label>支援期間（年）</label><input type="number" id="k_years" value="1" min="0" step="0.5"/></div>
-            <div class="form-group shrink"><label>週あたり頻度（回）</label><input type="number" id="k_freq" value="5" min="0" step="1"/></div>
+            <div class="form-group shrink"><label>週あたり頻度（回＝日数・任意）</label><input type="number" id="k_freq" value="" min="0" max="7" step="0.5" placeholder="例：3"/></div>
             <div class="form-group shrink">
               <label>係数想定</label>
               <select id="k_stance">
@@ -748,12 +750,12 @@ footer p { margin-top: .4em; }
           </div>
           <div class="form-row">
             <div class="form-group"><label>月あたり直接費用（円）※ログ未入力時に使用</label><input type="number" id="k_monthlyCost" value="0" min="0" step="100"/></div>
-            <div class="form-group"><label>週あたり支援時間（時間）※ログ未入力時に使用</label><input type="number" id="k_weeklyHours" value="0" min="0" step="0.5"/></div>
+            <div class="form-group"><label>1回あたり支援時間（時間）※ログ未入力時に使用</label><input type="number" id="k_hoursPer" value="0" min="0" step="0.5"/></div>
           </div>
           <div class="hr"></div>
           <div class="form-row">
             <div class="form-group"><label>遺産総額（任意：円）</label><input type="number" id="k_estate" placeholder="例：50000000"/></div>
-            <div class="form-group shrink"><label>遺留分割合（子2人想定）</label><input type="number" id="k_reserveRate" value="0.25" step="0.01" min="0" max="1"/></div>
+            <div class="form-group shrink"><label>遺留分割合（子2人・配偶者なし想定）</label><input type="number" id="k_reserveRate" value="0.25" step="0.01" min="0" max="1"/></div>
           </div>
           <div class="form-row">
             <div class="form-group full"><label>支援内容（箇条書き）</label><textarea id="k_details" rows="4" placeholder="例：食事準備、服薬管理、通院送迎、買い物同行、清掃、洗濯 など"></textarea></div>
@@ -776,6 +778,7 @@ footer p { margin-top: .4em; }
             <div class="kpi-tile"><div class="kt-label">年間 みなし時間コスト</div><div class="kt-val" id="k_yTime">¥0</div></div>
             <div class="kpi-tile"><div class="kt-label">年間 総コスト（参考）</div><div class="kt-val" id="k_yTotal">¥0</div></div>
           </div>
+          <p class="hint" id="k_basis"></p>
           <div class="hr"></div>
           <div class="section-label">寄与分 参考レンジ（期間合算）※交渉の叩き台</div>
           <div class="range-box">
@@ -888,7 +891,8 @@ footer p { margin-top: .4em; }
           <ul style="padding-left:1.4em;">
             <li>本ツールは法律上の助言・鑑定を行うものではなく、その出力は裁判所・調停・審判等において法的効力を有しません。</li>
             <li>寄与分・遺留分の認定は個別事情によって大きく異なります。最終判断は必ず弁護士・司法書士等の専門家にご相談ください。</li>
-            <li>本ツールの利用により生じた直接的・間接的損害・不利益について、終活人.jpおよび本ツール提供者は一切の責任を負いません。</li>
+            <li>本ツールは、ご自身の疑問や状況を整理し、専門家への相談につなげるためのものです。整理した内容をもとに考えをまとめ、重要な判断や手続きの前には必ず弁護士等の専門家にご相談ください。</li>
+        <li>本ツールの試算結果をもとにした判断・行動は、ご利用者ご自身の責任で行ってください。これにより生じた損害について、終活人.jpおよび本ツール提供者は責任を負いません。ただし、終活人.jpおよび本ツール提供者に故意または過失がある場合など、法令により責任を負うべき場合は、この限りではありません。</li>
             <li>本ツールの情報・計算式は予告なく変更・終了する場合があります。</li>
             <li>入力内容の正確性はご利用者ご自身の責任において管理してください。</li>
           </ul>
@@ -942,9 +946,31 @@ footer p { margin-top: .4em; }
   function fmtYen(n)   { return '¥' + (Math.round(n) || 0).toLocaleString('ja-JP'); }
   function fmtHours(n) { return (Math.round((n || 0) * 10) / 10).toFixed(1) + 'h'; }
   function esc(s) {
-    return (s || '').replace(/[&<>"']/g, function(m) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(m) {
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
     });
+  }
+
+  // コピー処理（埋め込み表示などでクリップボード機能が使えない場合は従来方式に切り替え）
+  function copyTextSafe(text){
+    function fallback(){
+      return new Promise(function(resolve, reject){
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch(e) {}
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject(new Error('copy failed'));
+      });
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(fallback);
+    }
+    return fallback();
   }
 
   /* ── 文字サイズ ── */
@@ -1012,8 +1038,8 @@ footer p { margin-top: .4em; }
         CATS.map(function(c){return '<option value="'+c+'"'+(data.cat===c?' selected':'')+'>'+c+'</option>';}).join('') +
       '</select></td>' +
       '<td><input type="text" placeholder="例：夕食・朝食、買い物" value="'+esc(data.detail||'')+'"/></td>' +
-      '<td class="right"><input type="number" min="0" step="0.1" style="width:5em;" value="'+(data.hours!=null?data.hours:'')+'"/></td>' +
-      '<td class="right"><input type="number" min="0" step="1" style="width:7em;" value="'+(data.cost!=null?data.cost:'')+'"/></td>' +
+      '<td class="right"><input type="number" min="0" step="0.1" style="width:5em;" value="'+esc(data.hours)+'"/></td>' +
+      '<td class="right"><input type="number" min="0" step="1" style="width:7em;" value="'+esc(data.cost)+'"/></td>' +
       '<td><select><option value=""></option>' +
         PAYS.map(function(p){return '<option value="'+p+'"'+(data.pay===p?' selected':'')+'>'+p+'</option>';}).join('') +
       '</select></td>' +
@@ -1072,7 +1098,9 @@ footer p { margin-top: .4em; }
     var p={rate:qs('#rate').value,start:qs('#start').value,end:qs('#end').value,memo:qs('#memo').value,
       rows:getRows(),ev:getEvState(),storage:qs('#storage').value,
       k_estate:qs('#k_estate').value,k_reserveRate:qs('#k_reserveRate').value,
-      k_details:qs('#k_details').value,k_notes:qs('#k_notes').value};
+      k_details:qs('#k_details').value,k_notes:qs('#k_notes').value,
+      k_rate:qs('#k_rate').value,k_years:qs('#k_years').value,k_freq:qs('#k_freq').value,k_stance:qs('#k_stance').value,
+      k_monthlyCost:qs('#k_monthlyCost').value,k_hoursPer:qs('#k_hoursPer').value};
     try{localStorage.setItem(SK,JSON.stringify(p));}catch(e){}
   }
   function restore() {
@@ -1083,6 +1111,8 @@ footer p { margin-top: .4em; }
       qs('#memo').value=p.memo||''; qs('#storage').value=p.storage||'';
       qs('#k_estate').value=p.k_estate||''; qs('#k_reserveRate').value=p.k_reserveRate||'0.25';
       qs('#k_details').value=p.k_details||''; qs('#k_notes').value=p.k_notes||'';
+      qs('#k_rate').value=qs('#rate').value; qs('#k_years').value=p.k_years||'1'; qs('#k_freq').value=(p.k_hoursPer!=null&&p.k_freq)||'';
+      qs('#k_stance').value=p.k_stance||'std'; qs('#k_monthlyCost').value=p.k_monthlyCost||'0'; qs('#k_hoursPer').value=p.k_hoursPer||'0';
       tbody.innerHTML=''; (p.rows||[]).forEach(addRow);
       if(!(p.rows&&p.rows.length)) addRow({});
       setEvState(p.ev||{}); return true;
@@ -1092,13 +1122,19 @@ footer p { margin-top: .4em; }
   /* ── CSV出力 ── */
   function exportCsv() {
     var rows=getRows(), rate=parseFloat(qs('#rate').value||'0')||0;
-    function q(v){return'"'+(v||'').toString().replace(/"/g,'""')+'"';}
+    // 先頭が = + - @ の文字列は、表計算ソフトで数式として実行されないよう ' を付ける
+    function q(v){v=(v||'').toString();if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"';}
     var lines=[['日付','カテゴリ','詳細','時間(h)','直接費用(円)','支払手段','証拠メモ','時間単価','時間コスト','総コスト'].join(',')];
-    rows.forEach(function(r){var tc=(r.hours||0)*rate;lines.push([r.date,r.cat,q(r.detail),r.hours,r.cost,r.pay,q(r.evidence),rate,Math.round(tc),Math.round((r.cost||0)+tc)].join(','));});
-    var blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+    rows.forEach(function(r){var tc=(r.hours||0)*rate;lines.push([r.date,q(r.cat),q(r.detail),r.hours,r.cost,q(r.pay),q(r.evidence),rate,Math.round(tc),Math.round((r.cost||0)+tc)].join(','));});
+    lines.push('','証拠チェックリスト','証拠項目,チェック,保管場所・メモ');
+    EV_ITEMS.forEach(function(it){var c=qs('[data-ev-ck="'+it.k+'"]'),n=qs('[data-ev-note="'+it.k+'"]');
+      lines.push([q(it.t),c&&c.checked?'済':'',q(n?n.value:'')].join(','));});
+    lines.push(['保存先','',q(qs('#storage').value)].join(','));
+    var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
     var now=new Date(); a.download='support_log_'+now.getFullYear()+('0'+(now.getMonth()+1)).slice(-2)+('0'+now.getDate()).slice(-2)+'.csv';
-    a.click();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
   }
 
   /* ── 寄与分試算 ── */
@@ -1108,18 +1144,31 @@ footer p { margin-top: .4em; }
     logRows.forEach(function(r){logDirect+=(r.cost||0);logHours+=(r.hours||0);});
     var rate=parseFloat(qs('#k_rate').value||'0')||0;
     var years=parseFloat(qs('#k_years').value||'0')||0;
-    var freq=parseFloat(qs('#k_freq').value||'0')||0;
+    var freq=Math.min(7,Math.max(0,parseFloat(qs('#k_freq').value||'0')||0));
     var stance=qs('#k_stance').value;
     var mc=parseFloat(qs('#k_monthlyCost').value||'0')||0;
-    var wh=parseFloat(qs('#k_weeklyHours').value||'0')||0;
+    var hoursPer=parseFloat(qs('#k_hoursPer').value||'0')||0, basis='';
     var annualDirect,annualHours;
     if(logRows.length>0){
       var sD=qs('#start').value?new Date(qs('#start').value):null;
       var eD=qs('#end').value?new Date(qs('#end').value):new Date();
       var months=12;
-      if(sD&&eD&&eD>=sD) months=Math.max(1,(eD.getFullYear()-sD.getFullYear())*12+(eD.getMonth()-sD.getMonth())+1);
+      if(sD&&eD&&eD>=sD) months=Math.max(1,((eD-sD)/86400000+1)/(365.25/12)); /* 実日数から月数を算出 */
       annualDirect=(logDirect/months)*12; annualHours=(logHours/months)*12;
-    }else{annualDirect=mc*12;annualHours=wh*52;}
+      basis='ログの合計時間を年間に換算（支援ログの期間：約'+(Math.round(months*10)/10)+'か月）';
+      if(freq>0&&logHours>0){
+        /* 頻度の入力あり：支援した1日あたりの平均時間 × 頻度 × 52週（同じ日の複数行は1回と数える） */
+        var days={},visits=0;
+        logRows.forEach(function(r){if(!r.hours)return;if(!r.date){visits++;}else if(!days[r.date]){days[r.date]=1;visits++;}});
+        var avg=logHours/visits;
+        annualHours=freq*avg*52;
+        basis='週'+freq+'回 × 1回平均'+(Math.round(avg*100)/100)+'時間（ログ'+visits+'回分の平均）× 52週';
+      }
+    }else{
+      annualDirect=mc*12;annualHours=freq*hoursPer*52;
+      basis=(freq>0&&hoursPer>0)?'週'+freq+'回 × 1回'+hoursPer+'時間 × 52週':'未計算（「週あたり頻度」と「1回あたり支援時間」の両方を入力してください）';
+    }
+    qs('#k_basis').textContent='年間支援時間の計算：'+basis;
     var annualTime=annualHours*rate,annualTotal=annualDirect+annualTime;
     var dAll=annualDirect*years,tAll=annualTime*years;
     var rCon=dAll*1.0+tAll*0.5,rStd=dAll*1.0+tAll*1.0,rAgg=dAll*1.2+tAll*1.5;
@@ -1133,11 +1182,11 @@ footer p { margin-top: .4em; }
       var rsv=estate*rr,st=Math.max(0,rsv-rStd);
       rHtml='<div class="hr"></div><div class="section-label">遺留分（参考値）</div>' +
         '<div class="range-box">遺産総額：<b>'+fmtYen(estate)+'</b> ／ 遺留分割合：<b>'+(rr*100).toFixed(1)+'%</b><br>' +
-        '遺留分（概算）：<b>'+fmtYen(rsv)+'</b><br>標準寄与分控除後の交渉目安：<b>'+fmtYen(st)+'</b><br>' +
-        '<span style="font-size:0.8125em;color:var(--muted);">※法的確定額ではありません</span></div>';
+        '遺留分（概算）：<b>'+fmtYen(rsv)+'</b><br>（参考）遺留分概算と標準寄与額の差額：<b>'+fmtYen(st)+'</b><br>' +
+        '<span style="font-size:0.8125em;color:var(--muted);">※あくまで試算上の数値であり、法的確定額ではありません。寄与分を認めるかどうかは、相続人同士の話し合いで決まらない場合、最終的に家庭裁判所が判断します。また、民法上の遺留分侵害額の計算に寄与分を差し引く項目はないため、この差額は請求額・支払額の目安にはなりません。扱いは必ず弁護士にご確認ください。</span></div>';
     }
     qs('#reserveBlock').innerHTML=rHtml;
-    _kr={rate:rate,years:years,freq:freq,stance:stance,annualDirect:annualDirect,annualHours:annualHours,
+    _kr={basis:basis,rate:rate,years:years,freq:freq,stance:stance,annualDirect:annualDirect,annualHours:annualHours,
       annualTime:annualTime,annualTotal:annualTotal,dAll:dAll,tAll:tAll,rCon:rCon,rStd:rStd,rAgg:rAgg,
       estate:estate,rr:rr,details:qs('#k_details').value,notes:qs('#k_notes').value};
     persist();
@@ -1192,6 +1241,7 @@ footer p { margin-top: .4em; }
     var rows=getRows(),rate=parseFloat(qs('#rate').value||'0')||0,direct=0,hours=0;
     rows.forEach(function(r){direct+=(r.cost||0);hours+=(r.hours||0);});
     var timeCost=hours*rate,total=direct+timeCost;
+    if(_kr) calcKiyo(); /* 計算後にログや条件が変わっていても最新の値で作成 */
     var kr=_kr;
     var rCon=kr?kr.rCon:direct*1.0+timeCost*0.5;
     var rStd=kr?kr.rStd:direct*1.0+timeCost*1.0;
@@ -1199,10 +1249,10 @@ footer p { margin-top: .4em; }
     var stance=kr?kr.stance:'std';
     var chosen=stance==='con'?rCon:stance==='agg'?rAgg:rStd;
     var sn=stance==='con'?'保守':stance==='agg'?'強気':'標準';
-    var estate=kr&&kr.estate?kr.estate:0,rr=kr&&kr.rr?kr.rr:0;
+    var estate=parseFloat(qs('#k_estate').value||'0')||0,rr=parseFloat(qs('#k_reserveRate').value||'0')||0;
     var rsvLine=estate>0?'＜遺留分（参考値）＞ 遺産総額 '+fmtYen(estate)+'、遺留分割合 '+(rr*100).toFixed(1)+'%、概算 '+fmtYen(estate*rr):'＜遺留分（参考値）＞（未入力）';
-    var details=(kr&&kr.details)?kr.details.split('\n').map(function(s){return'・'+s;}).join('\n'):'（未入力）';
-    var notes=(kr&&kr.notes)?kr.notes:'（未入力）';
+    var details=qs('#k_details').value?qs('#k_details').value.split('\n').map(function(s){return'・'+s;}).join('\n'):'（未入力）';
+    var notes=qs('#k_notes').value||'（未入力）';
     var evChecked=EV_ITEMS.filter(function(it){var el=qs('[data-ev-ck="'+it.k+'"]');return el&&el.checked;});
     var evLines=evChecked.length?evChecked.map(function(it){var n=qs('[data-ev-note="'+it.k+'"]');return'・'+it.t+(n&&n.value?'（'+n.value+'）':'');}).join('\n'):'（未チェック）';
     var today=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'});
@@ -1213,7 +1263,7 @@ footer p { margin-top: .4em; }
       '　　　　法的効力・寄与分の認定・遺留分の確定額を保証するものではありません。',
       '出力元：終活人.jp 生活支援・寄与分 試算ツール',
       '生成日：'+today,
-      memo?'メモ：'+memo:'',
+      memo?'メモ：'+memo:null,
       '',
       '支援期間：'+(start||'（未入力）')+' 〜 '+(endV||'現在'),
       '時間単価：'+fmtYen(rate)+' / 時間',
@@ -1225,6 +1275,8 @@ footer p { margin-top: .4em; }
       '・総コスト（参考値）：'+fmtYen(total),
       '',
       '＜寄与分 参考レンジ（交渉の叩き台・法的認定値ではありません）＞',
+      '・算定の前提：'+(kr?'年間額 × '+kr.years+'年':'ログの実績合計のみ（②で「計算する」を未実行）'),
+      kr?'・年間支援時間：'+fmtHours(kr.annualHours)+'　…　'+kr.basis:null,
       '・保守：'+fmtYen(rCon),
       '・標準：'+fmtYen(rStd),
       '・強気：'+fmtYen(rAgg),
@@ -1241,9 +1293,9 @@ footer p { margin-top: .4em; }
       '＜添付予定の証拠＞',
       evLines,
       '',
-      '【免責】本レポートの数値は試算補助値であり、裁判所・調停・審判等において法的効力を有しません。',
+      '【ご利用にあたって】本レポートの数値は試算補助値であり、裁判所・調停・審判等において法的効力を有しません。',
       '　　　　寄与分・遺留分の認定・確定は必ず弁護士等の専門家の判断に従ってください。',
-      '　　　　終活人.jpおよび本ツール提供者は本レポートの利用により生じた損害について一切の責任を負いません。'
+      '　　　　本レポートは、ご自身の考えや状況を整理し、専門家への相談に役立てるための資料です。'
     ].filter(function(l){return l!==null;}).join('\n');
     qs('#reportArea').value=lines;
     qs('#reportStatus').textContent='生成済';qs('#reportStatus').className='badge ok';
@@ -1254,13 +1306,23 @@ footer p { margin-top: .4em; }
   qs('#recalc').addEventListener('click',function(){persist();recalc();});
   qs('#exportCsv').addEventListener('click',function(){persist();exportCsv();});
   qs('#clearAll').addEventListener('click',function(){
-    if(!confirm('入力を全て消去します。よろしいですか？'))return;
-    tbody.innerHTML='';addRow({});
+    if(!confirm('支援ログ・試算条件・証拠チェック・レポートをすべて消去します。元に戻せません。よろしいですか？'))return;
+    tbody.innerHTML='';
+    qsa('#mainUI input, #mainUI textarea').forEach(function(el){
+      if(el.type==='checkbox') el.checked=false; else el.value=el.defaultValue;
+    });
+    qs('#k_stance').value='std'; _kr=null;
+    ['#k_yDirect','#k_yTime','#k_yTotal','#k_rCon','#k_rStd','#k_rAgg'].forEach(function(s){qs(s).textContent=fmtYen(0);});
+    qs('#k_yHours').textContent=fmtHours(0); qs('#k_basis').textContent=''; qs('#reserveBlock').innerHTML='';
+    qs('#kiyoStatus').textContent='未計算'; qs('#kiyoStatus').className='badge';
+    qs('#reportStatus').textContent='未生成'; qs('#reportStatus').className='badge';
+    addRow({}); updateEvProgress(); updateEvSummary();
     try{localStorage.removeItem(SK);}catch(e){}recalc();
   });
   qs('#loadSample').addEventListener('click',function(){
+    if(getRows().length&&!confirm('入力済みの支援ログがサンプルに置き換わります。よろしいですか？'))return;
     var today=new Date();
-    function d(o){var x=new Date(today);x.setDate(x.getDate()-o);return x.toISOString().slice(0,10);}
+    function d(o){var x=new Date(today);x.setDate(x.getDate()-o);return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2);}
     tbody.innerHTML='';
     [{date:d(3),cat:'食費支援',detail:'朝夕食材',hours:1.5,cost:3200,pay:'PayPay',evidence:'PayPay履歴 2026-02 食材'},
      {date:d(2),cat:'通院送迎',detail:'整形外科 送迎',hours:1.0,cost:0,pay:'',evidence:'診療明細/予約票'},
@@ -1274,23 +1336,29 @@ footer p { margin-top: .4em; }
   qs('#copyReport').addEventListener('click',function(){
     var txt=qs('#reportArea').value;
     if(!txt){alert('先に「レポートを生成」してください。');return;}
-    navigator.clipboard.writeText(txt).then(function(){
+    copyTextSafe(txt).then(function(){
       qs('#reportStatus').textContent='コピーしました';
       setTimeout(function(){qs('#reportStatus').textContent='生成済';},1400);
-    });
+    }).catch(function(){alert('コピーできませんでした。文章を選択して手動でコピーしてください。');});
   });
-  ['#rate','#start','#end','#memo'].forEach(function(s){
+  /* 時間単価は①と②で同じ値を使う */
+  qs('#rate').addEventListener('input',function(){qs('#k_rate').value=qs('#rate').value;});
+  qs('#k_rate').addEventListener('input',function(){qs('#rate').value=qs('#k_rate').value;recalc();});
+  ['#rate','#start','#end','#memo','#storage'].forEach(function(s){
     qs(s).addEventListener('change',function(){persist();recalc();});
     qs(s).addEventListener('keyup',function(){persist();});
   });
-  ['#k_estate','#k_reserveRate','#k_details','#k_notes','#k_rate','#k_years','#k_freq','#k_monthlyCost','#k_weeklyHours'].forEach(function(s){
+  ['#k_estate','#k_reserveRate','#k_details','#k_notes','#k_rate','#k_years','#k_freq','#k_monthlyCost','#k_hoursPer','#k_stance'].forEach(function(s){
     qs(s).addEventListener('change',function(){persist();});
     qs(s).addEventListener('keyup',function(){persist();});
   });
 
   /* ── iframe高さ通知 ── */
+  var _lastH=0;
   function notifyHeight(){
-    try{window.parent.postMessage({type:'resize',height:document.body.scrollHeight},'*');}catch(e){}
+    if(window.parent===window) return;
+    var h=document.body.scrollHeight; if(h===_lastH) return; _lastH=h;
+    try{window.parent.postMessage({type:'resize',height:h},'*');}catch(e){}
   }
   new MutationObserver(notifyHeight).observe(document.body,{childList:true,subtree:true,attributes:true});
   window.addEventListener('resize',notifyHeight);

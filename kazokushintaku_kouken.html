@@ -267,7 +267,8 @@
     </div>
 
     <div class="footer-note">
-        ※本ツールは一般的な傾向を示すもので、個別具体的な法的判断を代替するものではありません。
+        ※本ツールは一般的な傾向を示すもので、個別具体的な法的判断を代替するものではありません。<br>
+        ※2026年6月公布の改正民法により、成年後見制度は「後見・保佐」を廃止し「補助」に一本化する見直しが決まっています（公布から2年6か月以内に施行予定）。最新の情報は法務省のサイト等でご確認ください。
     </div>
 
     <div class="footer-credit">
@@ -282,6 +283,14 @@
         document.querySelectorAll('.fs-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
     }
+
+    // 「売却できる」「不明」は同時に選べないようにし、自宅のチェックと連動させる
+    const qHome = document.getElementById('q_home');
+    const qSaleOk = document.getElementById('q_sale_ok');
+    const qSaleUnknown = document.getElementById('q_sale_unknown');
+    qSaleOk.addEventListener('change', () => { if (qSaleOk.checked) { qSaleUnknown.checked = false; qHome.checked = true; } });
+    qSaleUnknown.addEventListener('change', () => { if (qSaleUnknown.checked) { qSaleOk.checked = false; qHome.checked = true; } });
+    qHome.addEventListener('change', () => { if (!qHome.checked) { qSaleOk.checked = false; qSaleUnknown.checked = false; } });
 
     function diagnose() {
         const isRental = document.getElementById('q_rental').checked;
@@ -305,7 +314,11 @@
             }
         }
 
-        if (!hasConsensus) {
+        const nothingChecked = !(isRental || isHome || isSaleOk || isSaleUnknown || hasConsensus || isComplex);
+
+        if (nothingChecked) {
+            // 何も選ばれていない場合は診断せず、下の案内文を表示
+        } else if (!hasConsensus) {
             html += `<div class="advice-item">● <strong>紛争リスクへの備え：</strong> 家族信託は、委託者・受託者間の契約で成立するため、他の家族全員の同意は法律上不要です。ただし、親族間の合意が不十分なまま信託を進めると、後に後見人（弁護士等）が就任した際、信託契約の有効性を疑い裁判所に異議を申し立てるリスクがあります。まずは情報の透明性を高めることが先決です。</div>`;
         } else {
             html += `<div class="advice-item">● <strong>合意形成の強み：</strong> 家族の合意があることは大きな強みです。信託を組む場合も、その合意内容を公正証書等で残すことをお勧めします。</div>`;

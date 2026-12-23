@@ -87,12 +87,12 @@
   </div>
 
   <div class="ai-bar">
-    <a class="ai-link" href="https://chat.openai.com/" target="_blank" rel="noopener"><div class="ai-dot" style="background:#10a37f;"></div>ChatGPT</a>
+    <a class="ai-link" href="https://chatgpt.com/" target="_blank" rel="noopener"><div class="ai-dot" style="background:#10a37f;"></div>ChatGPT</a>
     <a class="ai-link" href="https://gemini.google.com/" target="_blank" rel="noopener"><div class="ai-dot" style="background:#4285f4;"></div>Gemini</a>
     <a class="ai-link" href="https://claude.ai/" target="_blank" rel="noopener"><div class="ai-dot" style="background:#cc785c;"></div>Claude</a>
     <a class="ai-link" href="https://copilot.microsoft.com/" target="_blank" rel="noopener"><div class="ai-dot" style="background:#0078d4;"></div>Copilot</a>
   </div>
-  <p class="ai-bar-note">※AIの回答は参考情報です。重要な判断は必ず専門家にご確認ください。複数のAIで確認することでリスクを軽減できます。</p>
+  <p class="ai-bar-note">※AIの回答は参考情報です。重要な判断は必ず専門家にご確認ください。複数のAIで確認することでリスクを軽減できます。<br>※AIへの入力時は、氏名・住所・口座番号などの個人情報を含めないようご注意ください。</p>
 
   <!-- カテゴリータブ -->
   <div class="cat-tabs">
@@ -154,6 +154,28 @@
 
 </div>
 <script>
+// コピー処理（埋め込み表示などでクリップボード機能が使えない場合は従来方式に切り替え）
+function copyTextSafe(text){
+  function fallback(){
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(fallback);
+  }
+  return fallback();
+}
+
 // ===== 文字サイズ =====
 function setFS(px,btn){
   document.documentElement.style.fontSize=px+'px';
@@ -258,7 +280,7 @@ const data = {
       label:'遺言書の種類と作り方',
       badges:[{cls:'badge-imp',text:'重要'}],
       text:`遺言書について基礎から教えてください。\n\n①自筆証書遺言と公正証書遺言の違い・メリット・デメリットを教えてください。\n②自筆証書遺言を法務局に預ける「保管制度」の手続きと費用を教えてください。\n③公正証書遺言を作成する手順と費用の目安を教えてください。\n④遺言書が無効になってしまうケース（よくある間違い）を教えてください。`,
-      note:'遺言書の内容については必ず弁護士・司法書士にご相談ください。'
+      note:'遺言書の内容については必ず弁護士・司法書士にご相談ください。2026年6月公布の改正民法で「保管証書遺言」の新設などが決まっています（公布から3年以内に施行予定）。'
     },
     {
       label:'相続手続きの流れと期限',
@@ -336,7 +358,7 @@ const data = {
       label:'認知症への備え',
       badges:[{cls:'badge-imp',text:'早めに準備'}],
       text:`認知症に備えた準備について教えてください。\n\n①認知症の初期症状のチェックポイントと早期受診の重要性を教えてください。\n②認知症になる前に準備しておくべきこと（法律・財産・生活）を教えてください。\n③「任意後見制度」と「法定後見制度」の違いと、元気なうちに準備できることを教えてください。\n④認知症の親の財産管理で家族が困るケースと対策を教えてください。`,
-      note:''
+      note:'2026年6月公布の改正民法で、法定後見は「後見・保佐」を廃止し「補助」に一本化することが決まっています（公布から2年6か月以内に施行予定）。AIの回答が古い制度のままの場合があります。'
     },
     {
       label:'かかりつけ医・医療情報の整理',
@@ -473,12 +495,12 @@ function copyCard(id){
   const cat=id.split('_')[0];
   const idx=parseInt(id.split('_')[1]);
   const text=data[cat][idx].text;
-  navigator.clipboard.writeText(text).then(()=>{
+  copyTextSafe(text).then(()=>{
     const btn=document.getElementById('copybtn-'+id);
     btn.textContent='コピーしました！';
     btn.classList.add('copied');
     setTimeout(()=>{btn.textContent='このプロンプトをコピー';btn.classList.remove('copied');},2500);
-  });
+  }).catch(()=>{alert('コピーできませんでした。文章を選択して手動でコピーしてください。');});
 }
 
 buildCards();
