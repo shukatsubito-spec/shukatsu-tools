@@ -61,6 +61,7 @@
     border-bottom: 1px solid var(--border);
     padding: 7px 18px;
     display: flex;
+    flex-wrap: wrap; /* スマホで文字を大きくしたとき、はみ出さないよう折り返す */
     align-items: center;
     gap: 8px;
   }
@@ -405,7 +406,7 @@
             <div class="ab-title ab-title-red">📋 そのときにできること</div>
             <ul>
               <li>その場で決めず「家族に相談してから」と伝える</li>
-              <li>金融庁の相談窓口（0570-016-811）に確認する</li>
+              <li>金融庁「詐欺的な投資に関する相談ダイヤル」（0570-050588・平日10〜17時）に確認する</li>
               <li>会社名で検索し「詐欺」「評判」も確認する</li>
             </ul>
           </div>
@@ -417,7 +418,7 @@
             <div class="prompt-text-area" id="p-toshi">「元本保証で年間10%の利回り」という投資の電話がありました。知人の紹介とのことですが、本当にそんな運用が可能なのか、詐欺の可能性があるかどうか教えてください。確認すべきポイントと、断るときの言い方も教えてもらえると助かります。</div>
             <div class="prompt-ai-links">
               <span class="link-label">コピーしてここで相談：</span>
-              <a class="ai-btn" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a class="ai-btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="ai-btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
               <a class="ai-btn" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
             </div>
@@ -462,7 +463,7 @@
             <div class="prompt-text-area" id="p-ore">息子を名乗る人から「仕事のお金を使ってしまった、今日中に100万円が必要」と電話がありました。声が少し違う気がします。これは詐欺の可能性がありますか？本人かどうか確かめる方法と、もし詐欺だった場合の対応を教えてください。</div>
             <div class="prompt-ai-links">
               <span class="link-label">コピーしてここで相談：</span>
-              <a class="ai-btn" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a class="ai-btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="ai-btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
               <a class="ai-btn" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
             </div>
@@ -507,7 +508,7 @@
             <div class="prompt-text-area" id="p-kanfu">市役所を名乗る人から「医療費の還付金3万円があるのでATMで手続きできます」と電話がありました。本当に市役所がATMでの手続きを案内することはありますか？これは詐欺でしょうか、確認方法を教えてください。</div>
             <div class="prompt-ai-links">
               <span class="link-label">コピーしてここで相談：</span>
-              <a class="ai-btn" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a class="ai-btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="ai-btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
               <a class="ai-btn" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
             </div>
@@ -552,7 +553,7 @@
             <div class="prompt-text-area" id="p-sns">SNSで2ヶ月前に知り合った外国人の方と仲良くなりました。最近「海外の資産が凍結されて困っている」とお金を貸してほしいと言われています。これはロマンス詐欺でしょうか？どうすれば確かめられるか教えてください。</div>
             <div class="prompt-ai-links">
               <span class="link-label">コピーしてここで相談：</span>
-              <a class="ai-btn" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a class="ai-btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="ai-btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
               <a class="ai-btn" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
             </div>
@@ -593,10 +594,10 @@
           <div class="sign-list">
             <div class="sign-title sign-title-green">50代以降に向いている運用の考え方</div>
             <ul>
-              <li class="grn">新NISA（つみたて投資枠）——少額から・非課税・いつでも引き出せる</li>
+              <li class="grn">新NISA（つみたて投資枠）——少額から・非課税・いつでも引き出せる（元本保証ではありません）</li>
               <li class="grn">定期預金の分散配置——金利を比較しながら複数行に分ける</li>
               <li class="grn">債券・バランス型投資信託——株式100%よりリスクを抑えた運用</li>
-              <li class="grn">iDeCo（個人型確定拠出年金）——60歳まで節税しながら積み立てられる</li>
+              <li class="grn">iDeCo（個人型確定拠出年金）——掛金が全額所得控除。2026年12月から、一定の要件を満たせば70歳になるまで積み立て可能に</li>
             </ul>
           </div>
           <div class="action-box action-box-green">
@@ -615,7 +616,7 @@
             <div class="prompt-text-area" id="p-shisan">58歳です。老後の資金として預貯金が約500万円あります。インフレに負けないよう少しずつ運用したいのですが、この年齢から始めるのに適した方法を教えてください。リスクを抑えながら長期的に安定させる方法が知りたいです。</div>
             <div class="prompt-ai-links">
               <span class="link-label">コピーしてここで相談：</span>
-              <a class="ai-btn" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a class="ai-btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="ai-btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
               <a class="ai-btn" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
             </div>
@@ -639,7 +640,7 @@
             <div class="sign-title sign-title-green">見直すと効果が大きい固定費</div>
             <ul>
               <li class="grn">生命保険の見直し——子どもが独立した後は保障額を減らせることが多い</li>
-              <li class="grn">スマートフォン料金——格安SIMへの切り替えで月5,000〜10,000円削減も</li>
+              <li class="grn">スマートフォン料金——格安SIMなどへの切り替えで、契約内容によっては月数千円の節約になることも</li>
               <li class="grn">サブスクリプション——使っていないサービスが眠っていないか確認</li>
               <li class="grn">電気・ガスの契約見直し——新電力・都市ガス自由化で選べる時代</li>
             </ul>
@@ -660,7 +661,7 @@
             <div class="prompt-text-area" id="p-kakei">60歳、夫婦2人暮らしです。老後に向けて固定費を見直したいと思っています。生命保険、スマホ料金、電気・ガスなど、どこから見直すのが効果的ですか？特に生命保険は子どもが独立した後も同じ内容で加入しています。アドバイスをください。</div>
             <div class="prompt-ai-links">
               <span class="link-label">コピーしてここで相談：</span>
-              <a class="ai-btn" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a class="ai-btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="ai-btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
               <a class="ai-btn" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
             </div>
@@ -705,7 +706,7 @@
             <div class="prompt-text-area" id="p-nenkin">現在62歳で、65歳から年金を受け取る予定です。繰り下げ受給という方法があると聞きましたが、メリット・デメリットを教えてください。また、他に知っておくべき公的給付制度や、申請しないともらえない制度があれば合わせて教えてください。</div>
             <div class="prompt-ai-links">
               <span class="link-label">コピーしてここで相談：</span>
-              <a class="ai-btn" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a class="ai-btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="ai-btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
               <a class="ai-btn" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
             </div>
@@ -728,8 +729,8 @@
           <div class="sign-list">
             <div class="sign-title sign-title-green">50代以降で知っておきたい節税ポイント</div>
             <ul>
-              <li class="grn">ふるさと納税——実質2,000円の自己負担で返礼品+節税</li>
-              <li class="grn">医療費控除——1年間の医療費が10万円超えたら確定申告で戻る</li>
+              <li class="grn">ふるさと納税——控除上限額の範囲内なら、実質2,000円の自己負担で返礼品が受け取れる</li>
+              <li class="grn">医療費控除——1年間の医療費が10万円（総所得200万円未満の方は総所得の5%）を超えたら、確定申告で税金が戻ることも</li>
               <li class="grn">生命保険料控除——毎年の年末調整・確定申告で控除を忘れずに</li>
               <li class="grn">相続税の基礎控除——3,000万円＋600万円×法定相続人数は非課税</li>
             </ul>
@@ -738,7 +739,7 @@
             <div class="ab-title ab-title-green">🌿 まず取り組みやすいもの</div>
             <ul>
               <li>ふるさと納税は「さとふる」「ふるなび」などで手軽に始められる</li>
-              <li>医療費の領収書は必ず1年間保管しておく</li>
+              <li>医療費の領収書は、確定申告の期限から5年間保管しておく</li>
               <li>複雑な相続・贈与の節税は税理士への相談が安心</li>
             </ul>
           </div>
@@ -750,7 +751,7 @@
             <div class="prompt-text-area" id="p-zeikin">55歳の会社員です。老後に向けて少しでも手元にお金を残したいと思っています。ふるさと納税や医療費控除など、会社員でも使える節税方法を分かりやすく教えてください。特に手続きが難しくないものから教えてもらえると助かります。</div>
             <div class="prompt-ai-links">
               <span class="link-label">コピーしてここで相談：</span>
-              <a class="ai-btn" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a class="ai-btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="ai-btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
               <a class="ai-btn" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
             </div>
@@ -764,7 +765,7 @@
 
 <!-- REMINDER STRIP -->
 <div class="reminder-strip">
-  <strong>「お金を払う前に、必ず誰かに相談」——これだけ守ればほとんどの詐欺は防げます</strong>
+  <strong>「お金を払う前に、必ず誰かに相談」——このひと手間が、多くの詐欺を防ぐ助けになります</strong>
   <div class="hotlines">
     消費者ホットライン <b>188</b>　／　警察相談 <b>#9110</b>　／　緊急時 <b>110番</b>
   </div>
@@ -772,11 +773,34 @@
 
 <!-- FOOTER -->
 <footer>
+  <div class="copy" style="margin:0 0 10px;">※本ページは一般的な情報提供を目的としたもので、特定の金融商品の勧誘や、投資・税務に関する助言ではありません。AIへの入力時は、氏名・住所・口座番号・暗証番号などの個人情報を含めないようご注意ください。AIの回答は誤っている場合があります。制度や税制は変わることがあります。最終的な判断は、公的機関や専門家にご確認のうえご自身で行ってください。</div>
   <a href="https://www.shukatsubito.jp/" target="_blank" rel="noopener">終活人.jp</a>
   <div class="copy">© 終活人.jp ／ 無断転載・商用利用禁止</div>
 </footer>
 
 <script>
+// コピー処理（埋め込み表示などでクリップボード機能が使えない場合は従来方式に切り替え）
+function copyTextSafe(text){
+  function fallback(){
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(fallback);
+  }
+  return fallback();
+}
+
   function setSize(scale, btn) {
     document.documentElement.style.setProperty('--font-scale', scale);
     document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
@@ -801,11 +825,11 @@
 
   function copyP(textId, okId) {
     const text = document.getElementById(textId).innerText;
-    navigator.clipboard.writeText(text).then(() => {
+    copyTextSafe(text).then(() => {
       const el = document.getElementById(okId);
       el.style.display = 'inline';
       setTimeout(() => { el.style.display = 'none'; }, 2500);
-    });
+    }).catch(() => { alert('コピーできませんでした。文章を選択して手動でコピーしてください。'); });
   }
 </script>
 </body>
